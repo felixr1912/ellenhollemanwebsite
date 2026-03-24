@@ -148,7 +148,7 @@
 				{/each}
 			</ul>
 		{:else}
-			<p class="empty-state">No posts yet — check back soon.</p>
+			<p class="empty-state">No posts yet, check back soon.</p>
 		{/if}
 
 	</section>
