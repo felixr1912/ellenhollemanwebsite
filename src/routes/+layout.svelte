@@ -69,6 +69,7 @@
 				<ul class="nav-list">
 					<li class="nav-item"><a href="/portfolio" class:active={page.url.pathname.startsWith('/portfolio') || page.url.pathname.startsWith('/available')} onclick={closeNav}>Portfolio</a></li>
 					<li class="nav-item"><a href="/archive" class:active={page.url.pathname.startsWith('/archive')} onclick={closeNav}>Archive</a></li>
+					<li class="nav-item"><a href="/news" class:active={page.url.pathname.startsWith('/news')} onclick={closeNav}>News</a></li>
 					<li class="nav-item"><a href="/about" class:active={page.url.pathname.startsWith('/about')} onclick={closeNav}>My story</a></li>
 					<li class="nav-item"><a href="/calendar" class:active={page.url.pathname.startsWith('/calendar')} onclick={closeNav}>Calendar</a></li>
 					<li class="nav-item"><a href="/contact" class:active={page.url.pathname.startsWith('/contact')} onclick={closeNav}>Contact</a></li>
@@ -115,6 +116,7 @@
 			<ul class="mobile-nav-list">
 				<li class="mobile-nav-item"><a href="/portfolio" class:active={page.url.pathname.startsWith('/portfolio') || page.url.pathname.startsWith('/available')} onclick={closeNav}>Portfolio</a></li>
 				<li class="mobile-nav-item"><a href="/archive" class:active={page.url.pathname.startsWith('/archive')} onclick={closeNav}>Archive</a></li>
+				<li class="mobile-nav-item"><a href="/news" class:active={page.url.pathname.startsWith('/news')} onclick={closeNav}>News</a></li>
 				<li class="mobile-nav-item"><a href="/about" class:active={page.url.pathname.startsWith('/about')} onclick={closeNav}>My story</a></li>
 				<li class="mobile-nav-item"><a href="/calendar" class:active={page.url.pathname.startsWith('/calendar')} onclick={closeNav}>Calendar</a></li>
 				<li class="mobile-nav-item"><a href="/contact" class:active={page.url.pathname.startsWith('/contact')} onclick={closeNav}>Contact</a></li>
@@ -480,6 +482,7 @@
 	.mobile-overlay.open .mobile-nav-item:nth-child(3) { transition-delay: 0.22s; opacity: 1; transform: translateY(0); }
 	.mobile-overlay.open .mobile-nav-item:nth-child(4) { transition-delay: 0.27s; opacity: 1; transform: translateY(0); }
 	.mobile-overlay.open .mobile-nav-item:nth-child(5) { transition-delay: 0.32s; opacity: 1; transform: translateY(0); }
+	.mobile-overlay.open .mobile-nav-item:nth-child(6) { transition-delay: 0.37s; opacity: 1; transform: translateY(0); }
 
 	.mobile-nav-item > a {
 		display: block;
@@ -490,7 +493,7 @@
 		color: var(--color-text);
 		border: 1px solid var(--glass-border);
 		border-radius: 100px;
-		background: transparent;
+		background: var(--glass-bg);
 		transition: all var(--transition-fast);
 		letter-spacing: 0.01em;
 	}

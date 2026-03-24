@@ -44,6 +44,11 @@ import { PUBLIC_DIRECTUS_URL } from "$env/static/public";
  *    - explore_portfolio_image: single file (many-to-one to directus_files)
  *    - explore_archive_image: single file (many-to-one to directus_files)
  *    - explore_about_image: single file (many-to-one to directus_files)
+ *
+ * 8. "news_items" (collection)
+ *    - id, status, title, slug, body (WYSIWYG), excerpt (text, optional)
+ *    - date_published (datetime)
+ *    - image: single file (many-to-one to directus_files)
  */
 
 const directus = createDirectus(PUBLIC_DIRECTUS_URL).with(rest());
@@ -288,6 +293,44 @@ export async function getArchiveCategories() {
     },
     categories.map((c) => ({ ...c, image: null })),
   );
+}
+
+// Fetch news items
+export async function getNewsItems() {
+  return safe(async () => {
+    return directus.request(
+      readItems("news_items", {
+        filter: { status: { _eq: "published" } },
+        sort: ["-date_published"],
+        fields: [
+          "*",
+          {
+            images: [{ directus_files_id: ["id", "title", "width", "height"] }],
+          },
+        ],
+        limit: -1,
+      }),
+    );
+  });
+}
+
+// Fetch a single news item by slug
+export async function getNewsItem(slug) {
+  return safe(async () => {
+    const items = await directus.request(
+      readItems("news_items", {
+        filter: { slug: { _eq: slug }, status: { _eq: "published" } },
+        fields: [
+          "*",
+          {
+            images: [{ directus_files_id: ["id", "title", "width", "height"] }],
+          },
+        ],
+        limit: 1,
+      }),
+    );
+    return items?.[0] || null;
+  }, null);
 }
 
 // Fetch homepage settings singleton (carousel artworks + explore images)

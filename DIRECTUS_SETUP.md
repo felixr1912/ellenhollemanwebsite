@@ -148,8 +148,22 @@ Access Directus locally at `http://localhost:8055`.
 | `page_title_about`     | string | Input     | About page title (default: "About Ellen")                     |
 | `page_title_contact`   | string | Input     | Contact page title (default: "Get in Touch")                  |
 | `page_title_available` | string | Input     | Available works page title (default: "Available Works")       |
+| `page_title_news`      | string | Input     | News page title (default: "News")                             |
 
-### 7. `homepage_settings` (Singleton)
+### 7. `news_items` (Collection)
+
+| Field            | Type     | Interface       | Notes                                           |
+| ---------------- | -------- | --------------- | ----------------------------------------------- |
+| `id`             | uuid     | —               | Auto-generated primary key                      |
+| `status`         | string   | Select Dropdown | `published`, `draft`, `archived`                |
+| `title`          | string   | Input           | Required                                        |
+| `slug`           | string   | Input           | Required, unique, URL-friendly                  |
+| `excerpt`        | text     | Textarea        | Short summary shown in the listing (optional)   |
+| `body`           | text     | WYSIWYG         | Full post content                               |
+| `date_published` | datetime | Datetime        | Publication date (used for sorting and display) |
+| `images`         | m2m      | —               | Images via junction `news_items_files`          |
+
+### 8. `homepage_settings` (Singleton)
 
 | Field                     | Type | Interface | Notes                                                                      |
 | ------------------------- | ---- | --------- | -------------------------------------------------------------------------- |
@@ -182,6 +196,8 @@ Create a **Public** role with **read** access to all collections above so the Sv
 | `site_settings`              | Read       |
 | `homepage_settings`          | Read       |
 | `homepage_settings_artworks` | Read       |
+| `news_items`                 | Read       |
+| `news_items_files`           | Read       |
 | `directus_files`             | Read       |
 
 > **Important**: Don't forget to give read access to the junction tables (`artworks_files`, `archive_items_files`, `homepage_settings_artworks`) and `directus_files` — without these, images won't load.
@@ -199,3 +215,70 @@ To migrate existing content from the Eleventy markdown files:
 1. Use the Directus API or Admin UI to create entries
 2. Upload images to Directus and link them
 3. Copy text content from `.md` frontmatter into the appropriate fields
+
+---
+
+## Claude Setup Prompt
+
+Paste the block below into Claude (claude.ai) to have it guide you through creating the `news_items` collection in your Directus admin panel.
+
+---
+
+```
+I need help setting up a new collection in my Directus CMS (https://directus-production-fa1a.up.railway.app/admin).
+
+Please guide me step by step through the Directus admin UI to:
+
+---
+
+## 1. Create the `news_items` collection
+
+Go to Settings → Data Model → Create Collection.
+
+- Collection name: `news_items`
+- Primary key: `id` (UUID, auto-generated)
+- Enable the built-in `status` field (string, default `draft`)
+
+Then add these fields one by one:
+
+| Field name       | Field type | Interface       | Notes                                              |
+|------------------|------------|-----------------|----------------------------------------------------|
+| `title`          | String     | Input           | Required                                           |
+| `slug`           | String     | Input           | Required, unique — will be the URL path            |
+| `excerpt`        | Text       | Textarea        | Short teaser shown on the listing page (optional)  |
+| `body`           | Text       | WYSIWYG Editor  | Full post content                                  |
+| `date_published` | Datetime   | Datetime        | Publication date used for sorting and display      |
+| `image`          | UUID       | Image           | Single hero/thumbnail image (M2O → directus_files) |
+
+---
+
+## 2. Add `page_title_news` to the `site_settings` singleton
+
+Go to Settings → Data Model → `site_settings`.
+
+Add one new field:
+
+| Field name        | Field type | Interface | Notes                          |
+|-------------------|------------|-----------|--------------------------------|
+| `page_title_news` | String     | Input     | Default value: `News`          |
+
+---
+
+## 3. Grant Public read access to `news_items`
+
+Go to Settings → Roles & Permissions → Public.
+
+Find `news_items` and enable **Read** permission for all fields.
+
+Also enable **Read** on the `news_items_files` junction table (created automatically when you add the M2M field).
+
+Also confirm that `directus_files` already has Read access (needed for the image field).
+
+---
+
+After each step, confirm it worked by checking the collection appears in the Data Model list and that a test API request to:
+
+https://directus-production-fa1a.up.railway.app/items/news_items
+
+returns a valid JSON response (even if the data array is empty).
+```
