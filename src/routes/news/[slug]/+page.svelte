@@ -158,6 +158,12 @@
 		aspect-ratio: 16 / 7;
 	}
 
+	.article-carousel :global(.carousel-viewport img) {
+		width: 100%;
+		height: 100%;
+		object-fit: contain;
+	}
+
 	.article-carousel :global(.single-image) {
 		aspect-ratio: 16 / 7;
 		display: flex;
@@ -166,9 +172,11 @@
 	}
 
 	.article-carousel :global(.single-image img) {
-		width: 100%;
-		height: 100%;
-		object-fit: cover;
+		max-width: 100%;
+		max-height: 100%;
+		width: auto;
+		height: auto;
+		object-fit: contain;
 	}
 
 	/* Article body */
