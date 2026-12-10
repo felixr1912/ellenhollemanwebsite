@@ -1,4 +1,4 @@
-import { dev } from "$app/environment";
+import { building, dev } from "$app/environment";
 
 /** @type {import('@sveltejs/kit').Handle} */
 export async function handle({ event, resolve }) {
@@ -13,9 +13,12 @@ export async function handle({ event, resolve }) {
   );
 
   // Cache public GET responses on Netlify's CDN so repeat visits and bots don't wake Directus
-  const isPreview = event.url.searchParams.has("preview");
+  // Prerendered pages (e.g. /sitemap.xml) can't read searchParams, and they're
+  // served as static files anyway, so skip the check while building.
+  const isPreview = !building && event.url.searchParams.has("preview");
   if (
     !dev &&
+    !building &&
     !isPreview &&
     event.request.method === "GET" &&
     response.status === 200 &&
