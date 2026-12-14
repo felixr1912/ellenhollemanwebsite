@@ -85,7 +85,7 @@
 		{#if cvUrl}
 			<div class="cv-section">
 				<a href={cvUrl} target="_blank" rel="noopener" class="btn btn-outline">
-					Download Curriculum Vitae
+					Download CV
 				</a>
 			</div>
 		{/if}

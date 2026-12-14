@@ -396,7 +396,7 @@
       "_SEO.js"
     ],
     "css": [
-      "_app/immutable/assets/_page.D_hIMwBG.css"
+      "_app/immutable/assets/_page.Dxoyn6ET.css"
     ]
   },
   "src/routes/contact/+page.svelte": {
@@ -455,7 +455,7 @@
       "_directus.js"
     ],
     "css": [
-      "_app/immutable/assets/_page.BTxIt8XS.css"
+      "_app/immutable/assets/_page.DQx915Xx.css"
     ]
   },
   "src/routes/news/[slug]/+page.server.js": {

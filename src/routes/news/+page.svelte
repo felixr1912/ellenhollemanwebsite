@@ -1,12 +1,10 @@
 <script>
 	import SEO from '$lib/components/SEO.svelte';
 	import { assetUrl } from '$lib/directus';
-	import { cubicOut } from 'svelte/easing';
 
 	let { data } = $props();
 
 	let sortOrder = $state('newest');
-	let hoveredIndex = $state(-1);
 
 	let sortedItems = $derived(
 		sortOrder === 'newest'
@@ -34,24 +32,6 @@
 	function toggleSort() {
 		sortOrder = sortOrder === 'newest' ? 'oldest' : 'newest';
 	}
-
-	function imgEnter() {
-		return {
-			duration: 280,
-			easing: cubicOut,
-			css: (t) =>
-				`opacity:${t};transform:translateY(-50%) translateX(${(1 - t) * 12}px);`
-		};
-	}
-
-	function imgExit() {
-		return {
-			duration: 180,
-			easing: cubicOut,
-			css: (t) =>
-				`opacity:${t};transform:translateY(-50%) translateX(${(1 - t) * 8}px);`
-		};
-	}
 </script>
 
 <svelte:head>
@@ -78,29 +58,13 @@
 
 		{#if sortedItems.length > 0}
 			<ul class="news-list">
-				{#each sortedItems as item, i (item.id || item.slug)}
+				{#each sortedItems as item (item.id || item.slug)}
 					{@const firstImage = item.images?.[0]?.directus_files_id}
 					{@const thumb = firstImage
-						? assetUrl(firstImage, { width: '600', height: '450', fit: 'cover', quality: '80', format: 'webp' })
+						? assetUrl(firstImage, { width: '320', height: '240', fit: 'cover', quality: '82', format: 'webp' })
 						: ''}
 					<li class="news-item">
-						<a
-							href="/news/{item.slug}"
-							class="news-link"
-							onmouseenter={() => (hoveredIndex = i)}
-							onmouseleave={() => (hoveredIndex = -1)}
-						>
-							{#if hoveredIndex === i && thumb}
-								<div
-									class="hover-img"
-									in:imgEnter
-									out:imgExit
-									aria-hidden="true"
-								>
-									<img src={thumb} alt="" draggable="false" />
-								</div>
-							{/if}
-
+						<a href="/news/{item.slug}" class="news-link">
 							<div class="news-content">
 								<h2 class="news-title">{item.title}</h2>
 								<div class="news-meta mono-label">
@@ -116,7 +80,14 @@
 								</div>
 							</div>
 
-							<span class="news-arrow mono-label" aria-hidden="true">→</span>
+							<div class="news-trailing">
+								{#if thumb}
+									<div class="news-thumb">
+										<img src={thumb} alt={item.title} loading="lazy" draggable="false" />
+									</div>
+								{/if}
+								<span class="news-arrow mono-label" aria-hidden="true">→</span>
+							</div>
 						</a>
 					</li>
 				{/each}
@@ -186,45 +157,20 @@
 		flex-direction: row;
 		align-items: center;
 		justify-content: space-between;
-		gap: 1.5rem;
-		padding: 2.25rem 0;
+		gap: clamp(1rem, 3vw, 2rem);
+		padding: 1.85rem 0;
 		text-decoration: none;
 		color: inherit;
 		cursor: pointer;
-		overflow: hidden;
 	}
 
 	.news-link:hover {
 		opacity: 1;
 	}
 
-	.hover-img {
-		position: absolute;
-		top: 50%;
-		right: 4.5rem;
-		transform: translateY(-50%);
-		width: 240px;
-		aspect-ratio: 4 / 3;
-		border-radius: 0;
-		overflow: hidden;
-		z-index: 0;
-		pointer-events: none;
-		border: 1px solid var(--md-outline-variant);
-		box-shadow: 0 18px 36px rgba(0, 0, 0, 0.16);
-	}
-
-	.hover-img img {
-		width: 100%;
-		height: 100%;
-		object-fit: cover;
-		display: block;
-	}
-
 	.news-content {
 		flex: 1;
 		min-width: 0;
-		position: relative;
-		z-index: 1;
 	}
 
 	.news-title {
@@ -239,7 +185,7 @@
 	}
 
 	.news-link:hover .news-title {
-		transform: translateX(0.75rem);
+		transform: translateX(0.35rem);
 	}
 
 	.news-meta {
@@ -254,18 +200,45 @@
 	}
 
 	.news-link:hover .news-meta {
-		transform: translateX(0.75rem);
+		transform: translateX(0.35rem);
 	}
 
 	.meta-tag {
 		color: var(--md-on-surface-variant);
 	}
 
+	.news-trailing {
+		display: flex;
+		align-items: center;
+		gap: var(--space-lg);
+		flex-shrink: 0;
+	}
+
+	.news-thumb {
+		width: 128px;
+		aspect-ratio: 4 / 3;
+		border-radius: 0;
+		overflow: hidden;
+		background: var(--md-surface-container-low);
+		border: 1px solid var(--md-outline-variant);
+		flex-shrink: 0;
+	}
+
+	.news-thumb img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		display: block;
+		transition: transform var(--dur-slow) var(--ease-gallery);
+	}
+
+	.news-link:hover .news-thumb img {
+		transform: scale(1.03);
+	}
+
 	.news-arrow {
 		flex-shrink: 0;
 		color: var(--md-outline);
-		position: relative;
-		z-index: 2;
 		transition:
 			transform var(--dur-fast) var(--ease-gallery),
 			color var(--dur-fast) var(--ease-gallery);
@@ -284,9 +257,16 @@
 	}
 
 	@media (max-width: 767px) {
-		.hover-img,
 		.news-arrow {
 			display: none;
+		}
+
+		.news-trailing {
+			gap: 0;
+		}
+
+		.news-thumb {
+			width: 84px;
 		}
 
 		.news-link {
@@ -309,12 +289,12 @@
 	}
 
 	@media (hover: none), (pointer: coarse) {
-		.hover-img {
-			display: none;
-		}
-
 		.news-link:hover .news-title,
 		.news-link:hover .news-meta {
+			transform: none;
+		}
+
+		.news-link:hover .news-thumb img {
 			transform: none;
 		}
 	}

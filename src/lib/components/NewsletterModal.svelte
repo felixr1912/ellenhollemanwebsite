@@ -61,13 +61,13 @@
 			<div class="success-state">
 				<span class="mono-label status-kicker">Confirmed</span>
 				<h2>You're subscribed</h2>
-				<p>Thank you for signing up. You will receive occasional updates about new works and exhibitions.</p>
+				<p>Thank you for signing up. You will receive early access to new paintings, exhibition news, and behind-the-scenes updates.</p>
 				<button class="subscribe-btn mono-label" onclick={handleClose}>Close</button>
 			</div>
 		{:else}
 			<span class="mono-label status-kicker">Studio Notes</span>
 			<h2>Newsletter</h2>
-			<p>Subscribe to receive occasional notes about new artworks and upcoming exhibitions.</p>
+			<p>Join my mailing list for early access to new paintings, exhibition news, and behind-the-scenes updates.</p>
 
 			<form onsubmit={handleSubmit}>
 				<input type="hidden" name="a" value="ga0yzre3ec" />

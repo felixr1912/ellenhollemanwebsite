@@ -338,7 +338,7 @@
 					{#if nlSent}
 						<p class="nl-success">Thank you. You are subscribed to the newsletter.</p>
 					{:else}
-						<p class="nl-copy">Occasional notes when new works or exhibitions open.</p>
+						<p class="nl-copy">Join my mailing list for early access to new paintings, exhibition news, and behind-the-scenes updates.</p>
 						<form class="nl-form" onsubmit={handleFooterNewsletter}>
 							<input type="hidden" name="a" value="ga0yzre3ec" />
 							<input type="hidden" name="l" value="jgyzi3xu6m" />

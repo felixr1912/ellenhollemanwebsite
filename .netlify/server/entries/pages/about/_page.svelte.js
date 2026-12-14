@@ -65,7 +65,7 @@ function _page($$renderer, $$props) {
     $$renderer2.push(`<!--]--></div></div> `);
     if (cvUrl()) {
       $$renderer2.push("<!--[0-->");
-      $$renderer2.push(`<div class="cv-section svelte-cwls5q"><a${attr("href", cvUrl())} target="_blank" rel="noopener" class="btn btn-outline svelte-cwls5q">Download Curriculum Vitae</a></div>`);
+      $$renderer2.push(`<div class="cv-section svelte-cwls5q"><a${attr("href", cvUrl())} target="_blank" rel="noopener" class="btn btn-outline svelte-cwls5q">Download CV</a></div>`);
     } else {
       $$renderer2.push("<!--[-1-->");
     }

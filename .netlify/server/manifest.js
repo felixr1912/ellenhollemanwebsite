@@ -10,7 +10,7 @@ return {
 	assets: new Set(["favicon/android-chrome-192x192.png","favicon/android-chrome-384x384.png","favicon/apple-touch-icon.png","favicon/browserconfig.xml","favicon/favicon-16x16.png","favicon/favicon-32x32.png","favicon/favicon.ico","favicon/mstile-150x150.png","favicon/safari-pinned-tab.svg","favicon/site.webmanifest","forms/contact.html","grain.png","robots.txt"]),
 	mimeTypes: {".png":"image/png",".xml":"text/xml",".svg":"image/svg+xml",".webmanifest":"application/manifest+json",".html":"text/html",".txt":"text/plain"},
 	_: {
-		client: {start:"_app/immutable/entry/start.DRj1FoLd.js",app:"_app/immutable/entry/app.B8HWtyTN.js",imports:["_app/immutable/entry/start.DRj1FoLd.js","_app/immutable/chunks/BEVtzLTI.js","_app/immutable/chunks/Cxh86oBm.js","_app/immutable/chunks/DUlwYVz9.js","_app/immutable/entry/app.B8HWtyTN.js","_app/immutable/chunks/DUlwYVz9.js","_app/immutable/chunks/Cxh86oBm.js","_app/immutable/chunks/Bzak7iHL.js","_app/immutable/chunks/BDAqEbDC.js","_app/immutable/chunks/Cpwyt3yj.js","_app/immutable/chunks/1i_jGI80.js"],stylesheets:[],fonts:[],uses_env_dynamic_public:false},
+		client: {start:"_app/immutable/entry/start.DHphIQWQ.js",app:"_app/immutable/entry/app.BXOziY2-.js",imports:["_app/immutable/entry/start.DHphIQWQ.js","_app/immutable/chunks/DgApykol.js","_app/immutable/chunks/CM0AY-_d.js","_app/immutable/chunks/B88aGH3Z.js","_app/immutable/entry/app.BXOziY2-.js","_app/immutable/chunks/B88aGH3Z.js","_app/immutable/chunks/CM0AY-_d.js","_app/immutable/chunks/Bzak7iHL.js","_app/immutable/chunks/C8joESJC.js","_app/immutable/chunks/BdKA6DCb.js","_app/immutable/chunks/D3pX2ssr.js"],stylesheets:[],fonts:[],uses_env_dynamic_public:false},
 		nodes: [
 			__memo(() => import('./nodes/0.js')),
 			__memo(() => import('./nodes/1.js')),

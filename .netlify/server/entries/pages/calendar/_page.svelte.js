@@ -1,10 +1,15 @@
-import { a as attr_class, d as escape_html, c as attr, f as derived, h as head, s as stringify, e as ensure_array_like } from "../../../chunks/index.js";
+import { a as attr_class, d as escape_html, c as attr, b as attr_style, f as derived, h as head, s as stringify, e as ensure_array_like } from "../../../chunks/index.js";
 import { c as assetUrl } from "../../../chunks/directus.js";
 import { h as html, S as SEO } from "../../../chunks/SEO.js";
 function EventCard($$renderer, $$props) {
   $$renderer.component(($$renderer2) => {
     let { event, upcoming = false, happeningNow = false } = $$props;
-    let imageUrl = derived(() => event.image ? assetUrl(event.image, { width: "600", quality: "80", format: "webp" }) : "");
+    let imgWidth = derived(() => typeof event.image === "object" ? Number(event.image?.width) || 0 : 0);
+    let imgHeight = derived(() => typeof event.image === "object" ? Number(event.image?.height) || 0 : 0);
+    let isTooSmall = derived(() => imgWidth() > 0 && imgWidth() < 180 || imgHeight() > 0 && imgHeight() < 120);
+    let requestWidth = derived(() => imgWidth() > 0 ? String(Math.min(imgWidth(), 480)) : "480");
+    let imageUrl = derived(() => event.image && !isTooSmall() ? assetUrl(event.image, { width: requestWidth(), quality: "85", format: "webp" }) : "");
+    let imgMaxStyle = derived(() => imgWidth() > 0 && imgHeight() > 0 ? `max-width: min(100%, ${imgWidth()}px); max-height: min(100%, ${imgHeight()}px);` : "");
     let formattedDate = derived(() => () => {
       if (!event.date) return "";
       const opts = { month: "short", day: "numeric", year: "numeric" };
@@ -22,6 +27,11 @@ function EventCard($$renderer, $$props) {
       return parts.join(" – ");
     });
     let eventType = derived(() => event.event_type || event.type || "");
+    const MAX_WORDS = 28;
+    let expanded = false;
+    let infoWords = derived(() => event.info ? event.info.trim().split(/\s+/).filter(Boolean) : []);
+    let isLongInfo = derived(() => infoWords().length > MAX_WORDS);
+    let visibleInfo = derived(() => !isLongInfo() || expanded ? event.info : `${infoWords().slice(0, MAX_WORDS).join(" ")}…`);
     $$renderer2.push(`<article class="event-row svelte-14fxf3u"><div class="event-status-col svelte-14fxf3u"><div${attr_class("status-line mono-label svelte-14fxf3u", void 0, { "on-view": happeningNow })}>`);
     if (happeningNow) {
       $$renderer2.push("<!--[0-->");
@@ -64,27 +74,41 @@ function EventCard($$renderer, $$props) {
     $$renderer2.push(`<!--]--> `);
     if (event.info) {
       $$renderer2.push("<!--[0-->");
-      $$renderer2.push(`<p class="event-text svelte-14fxf3u">${escape_html(event.info)}</p>`);
+      $$renderer2.push(`<p class="event-text svelte-14fxf3u">${escape_html(visibleInfo())}</p>`);
     } else {
       $$renderer2.push("<!--[-1-->");
     }
     $$renderer2.push(`<!--]--> `);
-    if (event.link) {
+    if (isLongInfo() || event.link) {
       $$renderer2.push("<!--[0-->");
-      $$renderer2.push(`<a${attr("href", event.link)} target="_blank" rel="noopener" class="event-link mono-label svelte-14fxf3u">${escape_html(event.link_text || "Exhibition Details")} →</a>`);
+      $$renderer2.push(`<div class="event-actions svelte-14fxf3u">`);
+      if (isLongInfo()) {
+        $$renderer2.push("<!--[0-->");
+        $$renderer2.push(`<button type="button" class="read-more-btn mono-label svelte-14fxf3u"${attr("aria-expanded", expanded)}>${escape_html("Read more")}</button>`);
+      } else {
+        $$renderer2.push("<!--[-1-->");
+      }
+      $$renderer2.push(`<!--]--> `);
+      if (event.link) {
+        $$renderer2.push("<!--[0-->");
+        $$renderer2.push(`<a${attr("href", event.link)} target="_blank" rel="noopener" class="event-link mono-label svelte-14fxf3u">${escape_html(event.link_text || "Exhibition Details")} →</a>`);
+      } else {
+        $$renderer2.push("<!--[-1-->");
+      }
+      $$renderer2.push(`<!--]--></div>`);
     } else {
       $$renderer2.push("<!--[-1-->");
     }
     $$renderer2.push(`<!--]--></div> `);
     if (event.video || imageUrl()) {
       $$renderer2.push("<!--[0-->");
-      $$renderer2.push(`<div class="event-media svelte-14fxf3u">`);
+      $$renderer2.push(`<div${attr_class("event-media svelte-14fxf3u", void 0, { "is-video": Boolean(event.video) })}>`);
       if (event.video) {
         $$renderer2.push("<!--[0-->");
         $$renderer2.push(`<div class="event-video svelte-14fxf3u">${html(event.video)}</div>`);
       } else if (imageUrl()) {
         $$renderer2.push("<!--[1-->");
-        $$renderer2.push(`<img${attr("src", imageUrl())}${attr("alt", event.title)} loading="lazy" draggable="false" class="svelte-14fxf3u"/>`);
+        $$renderer2.push(`<img${attr("src", imageUrl())}${attr("alt", event.title)}${attr_style(imgMaxStyle())} loading="lazy" draggable="false" class="svelte-14fxf3u"/>`);
       } else {
         $$renderer2.push("<!--[-1-->");
       }
