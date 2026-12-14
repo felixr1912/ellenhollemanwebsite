@@ -41,10 +41,12 @@
 
 <div class="container">
 	<section class="about-section">
-		<h1 class="page-title"><em>{data.pageTitles.about}</em></h1>
-		<p class="page-subtitle">{data.about?.title || 'Visual artist based in the Netherlands'}</p>
+		<div class="about-header">
+			<h1 class="page-title">{data.pageTitles.about}</h1>
+			<p class="page-subtitle mono-label">{data.about?.title || 'Visual artist based in Zaltbommel, Netherlands'}</p>
+		</div>
 
-		<!-- Hero Image Carousel -->
+		<!-- Sharp 0px Architectural Hero Frame -->
 		{#if aboutImages.length > 1}
 			<div class="about-hero-image">
 				<Carousel images={aboutImages} alt="Ellen Holleman" interval={6000} />
@@ -55,10 +57,10 @@
 			</div>
 		{/if}
 
-		<!-- Two-column content -->
+		<!-- Two-column Monograph Content -->
 		<div class="about-columns">
-			<div class="about-col">
-				<h2>My story</h2>
+			<div class="about-col story-col">
+				<h2>Biography</h2>
 				{#if data.about?.body}
 					<div class="prose">
 						{@html data.about.body}
@@ -68,23 +70,22 @@
 				{/if}
 			</div>
 
-			<div class="about-col">
+			<div class="about-col statement-col">
 				<h2>Artist Statement</h2>
 				{#if data.about?.artist_statement}
-					<div class="prose">
+					<div class="prose statement-prose">
 						{@html data.about.artist_statement}
 					</div>
 				{:else}
-					<p class="placeholder-text">"Art is a conversation between the conscious and unconscious mind. Each painting is an attempt to capture fleeting moments of clarity and translate them into visual language."</p>
+					<p class="placeholder-text statement-text">"Art is a conversation between the conscious and unconscious mind. Each painting is an attempt to capture fleeting moments of clarity and translate them into visual language."</p>
 				{/if}
 			</div>
 		</div>
 
 		{#if cvUrl}
 			<div class="cv-section">
-				<a href={cvUrl} target="_blank" rel="noopener" class="cv-link">
-					<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
-					Download CV
+				<a href={cvUrl} target="_blank" rel="noopener" class="btn btn-outline">
+					Download Curriculum Vitae
 				</a>
 			</div>
 		{/if}
@@ -96,28 +97,30 @@
 		padding: var(--space-3xl) 0 var(--space-4xl);
 	}
 
+	.about-header {
+		padding-bottom: var(--space-xl);
+		margin-bottom: var(--space-2xl);
+		border-bottom: 1px solid var(--md-outline-variant);
+	}
+
 	.page-title {
 		font-size: var(--step-5);
-		font-weight: 600;
+		font-weight: 400;
 		margin-bottom: var(--space-xs);
-		}
-
-	.page-title em {
-		font-style: normal;
-		font-weight: 500;
 	}
 
 	.page-subtitle {
-		font-size: var(--step-0);
-		color: var(--color-text-secondary);
-		margin-bottom: var(--space-2xl);
+		font-size: 0.74rem;
+		color: var(--md-outline);
 	}
 
+	/* Sharp 0px Hero Frame */
 	.about-hero-image {
 		width: 100%;
-		border-radius: var(--radius-xl);
+		border-radius: 0;
 		overflow: hidden;
 		margin-bottom: var(--space-3xl);
+		background: var(--md-surface-container-low);
 	}
 
 	.about-hero-image img {
@@ -136,57 +139,80 @@
 		grid-template-columns: 1fr 1fr;
 		gap: var(--space-3xl);
 		margin-bottom: var(--space-3xl);
+		align-items: start;
 	}
 
 	.about-col h2 {
-		font-size: var(--step-3);
-		font-weight: 500;
-		/* font-style: italic; */
+		font-family: var(--font-display);
+		font-size: var(--step-2);
+		font-weight: 400;
 		margin-bottom: var(--space-lg);
+		color: var(--md-on-surface);
 	}
 
 	.about-col :global(p) {
 		font-size: var(--step--1);
-		line-height: 1.8;
-		color: var(--color-text-secondary);
+		line-height: 1.85;
+		color: var(--md-on-surface-variant);
 		margin-bottom: var(--space-md);
+	}
+
+	/* Indented Hairline-Ruled Artist Statement */
+	.statement-col {
+		padding-left: var(--space-2xl);
+		border-left: 1px solid var(--md-outline-variant);
+	}
+
+	.statement-prose :global(p),
+	.statement-text {
+		font-family: var(--font-display);
+		font-style: italic;
+		font-size: var(--step-0);
+		line-height: 1.75;
+		color: var(--md-on-surface);
 	}
 
 	.placeholder-text {
 		font-size: var(--step-0);
 		line-height: 1.8;
-		color: var(--color-text-secondary);
+		color: var(--md-on-surface-variant);
 	}
 
 	.cv-section {
-		text-align: center;
 		padding-top: var(--space-2xl);
-		border-top: 1px solid var(--color-border);
-	}
-
-	.cv-link {
-		display: inline-flex;
-		align-items: center;
-		gap: var(--space-sm);
-		font-size: var(--step-0);
-		font-weight: 500;
-		color: var(--color-text);
-		padding: 0.75rem 1.5rem;
-		border: 1.5px solid var(--color-border);
-		border-radius: 100px;
-		transition: all var(--transition-fast);
-	}
-
-	.cv-link:hover {
-		border-color: var(--color-accent);
-		background: var(--color-border-light);
-		opacity: 1;
+		border-top: 1px solid var(--md-outline-variant);
 	}
 
 	@media (max-width: 768px) {
+		.about-hero-image {
+			margin-bottom: var(--space-2xl);
+		}
+
+		.about-hero-image img,
+		.about-hero-image :global(.carousel-viewport) {
+			aspect-ratio: 4 / 3;
+		}
+
 		.about-columns {
 			grid-template-columns: 1fr;
 			gap: var(--space-2xl);
+		}
+
+		.statement-col {
+			padding-left: 0;
+			padding-top: var(--space-xl);
+			border-left: none;
+			border-top: 1px solid var(--md-outline-variant);
+		}
+	}
+
+	@media (max-width: 640px) {
+		.about-section {
+			padding: var(--space-2xl) 0 var(--space-3xl);
+		}
+
+		.cv-section .btn {
+			width: 100%;
 		}
 	}
 </style>

@@ -1,15 +1,11 @@
 <script>
 	import Carousel from '$lib/components/Carousel.svelte';
-	import NewsletterModal from '$lib/components/NewsletterModal.svelte';
 	import SEO from '$lib/components/SEO.svelte';
+	import { reveal } from '$lib/actions/reveal';
 	import { assetUrl } from '$lib/directus';
-	import { onMount } from 'svelte';
 
 	let { data } = $props();
 
-	let showNewsletter = $state(false);
-
-	// Prepare carousel images: prefer direct file IDs from CMS, fallback to artwork images
 	let carouselImages = $derived(
 		data.carouselFileIds?.length > 0
 			? data.carouselFileIds.map(id => assetUrl(id, { width: '1600', height: '900', fit: 'cover', quality: '85', format: 'webp' }))
@@ -18,22 +14,40 @@
 				.map(a => assetUrl(a.images[0].directus_files_id, { width: '1600', height: '900', fit: 'cover', quality: '85', format: 'webp' }))
 	);
 
-	// Explore card images from CMS
-	let explorePortfolioImg = $derived(data.exploreImages.portfolio
-		? assetUrl(data.exploreImages.portfolio, { width: '600', height: '600', fit: 'cover', quality: '80', format: 'webp' })
-		: '');
-	let exploreArchiveImg = $derived(data.exploreImages.archive
-		? assetUrl(data.exploreImages.archive, { width: '600', height: '600', fit: 'cover', quality: '80', format: 'webp' })
-		: '');
-	let exploreAboutImg = $derived(data.exploreImages.about
-		? assetUrl(data.exploreImages.about, { width: '600', height: '600', fit: 'cover', quality: '80', format: 'webp' })
-		: '');
+	let featuredArtwork = $derived(data.featuredArtwork || null);
+	let featuredImg = $derived(
+		featuredArtwork?.images?.[0]?.directus_files_id
+			? assetUrl(featuredArtwork.images[0].directus_files_id, { width: '1200', quality: '90', format: 'webp' })
+			: ''
+	);
+	let featuredHref = $derived(
+		featuredArtwork?.category && featuredArtwork?.slug
+			? `/portfolio/${featuredArtwork.category}/${featuredArtwork.slug}`
+			: '/portfolio'
+	);
+	let featuredSafeSlug = $derived(
+		(featuredArtwork?.slug || String(featuredArtwork?.id || 'featured')).replace(/[^a-zA-Z0-9_-]/g, '-')
+	);
 
-	onMount(() => {
-		const timer = setTimeout(() => {
-			showNewsletter = true;
-		}, 8000);
-		return () => clearTimeout(timer);
+	let featuredSpecLine = $derived(
+		[featuredArtwork?.materials, featuredArtwork?.dimensions, featuredArtwork?.year]
+			.filter(Boolean)
+			.join(' · ')
+	);
+
+	let eventDateText = $derived.by(() => {
+		if (!data.featuredEvent?.date) return '';
+		const d = new Date(data.featuredEvent.date);
+		if (Number.isNaN(d.getTime())) return '';
+		return d.toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' }).toUpperCase();
+	});
+
+	let latestNewsDate = $derived.by(() => {
+		const raw = data.latestNews?.date_published || data.latestNews?.date_created;
+		if (!raw) return '';
+		const d = new Date(raw);
+		if (Number.isNaN(d.getTime())) return '';
+		return d.toLocaleDateString('en-US', { month: 'long', year: 'numeric' }).toUpperCase();
 	});
 </script>
 
@@ -54,180 +68,366 @@
 	}}
 />
 
-<!-- Hero Carousel -->
-<section class="hero">
-	{#if carouselImages.length > 0}
-		<div class="hero-carousel">
-			<Carousel images={carouselImages} alt="Featured artwork by Ellen Holleman" interval={6000} />
-		</div>
+<div class="home-gallery">
+	<!-- Hero Showcase (no text underneath) -->
+	<section class="hero container">
+		{#if carouselImages.length > 0}
+			<Carousel
+				images={carouselImages}
+				alt="Featured artwork by Ellen Holleman"
+				interval={6000}
+				expressive={true}
+			/>
+		{/if}
+	</section>
+
+	<!-- Featured Work — Single Monograph Spotlight -->
+	{#if featuredArtwork}
+		<section class="featured-work container" use:reveal>
+			<div class="featured-header">
+				<span class="mono-label featured-kicker">Featured Work</span>
+				<a href="/portfolio" class="mono-label featured-all-link">View All Works →</a>
+			</div>
+
+			<div class="featured-stage">
+				<a
+					href={featuredHref}
+					class="featured-frame"
+					style="view-transition-name: artwork-{featuredSafeSlug};"
+					aria-label="View {featuredArtwork.title}"
+				>
+					{#if featuredImg}
+						<img
+							src={featuredImg}
+							alt={featuredArtwork.title}
+							loading="lazy"
+							draggable="false"
+						/>
+					{/if}
+				</a>
+
+				<div class="featured-details" class:has-image={Boolean(featuredImg)}>
+					<div class="featured-info">
+						<h2 class="featured-title">
+							<a href={featuredHref}>{featuredArtwork.title}</a>
+						</h2>
+
+						{#if featuredSpecLine}
+							<span class="featured-spec">{featuredSpecLine}</span>
+						{/if}
+					</div>
+
+					<a href={featuredHref} class="featured-link mono-label">View Work →</a>
+				</div>
+			</div>
+		</section>
 	{/if}
-</section>
 
-<!-- Welcome -->
-<section class="welcome container">
-	<h1 class="welcome-title">Welcome!</h1>
-	<p class="welcome-subtitle">Explore a curated collection of visual art and creative works</p>
-</section>
+	<!-- Clean 3-Column Editorial Ledger -->
+	<section class="ledger container">
+		<div class="ledger-grid">
+			<!-- Column 1: Featured Exhibition -->
+			<a href="/calendar" class="ledger-col" use:reveal={{ delay: 0 }}>
+				<div class="ledger-top">
+					<span class="mono-label ledger-kicker">{data.featuredEventStatus || 'Exhibition Calendar'}</span>
+					{#if eventDateText}
+						<span class="mono-label ledger-meta-tag">{eventDateText}</span>
+					{/if}
+				</div>
+				{#if data.featuredEvent}
+					<h2 class="ledger-heading">{data.featuredEvent.title}</h2>
+					{#if data.featuredEvent.location}
+						<p class="ledger-meta">{data.featuredEvent.location}</p>
+					{/if}
+				{:else}
+					<h2 class="ledger-heading">Exhibitions &amp; Open Studios</h2>
+					<p class="ledger-meta">Explore upcoming shows and past events</p>
+				{/if}
+				<span class="ledger-link mono-label">View Calendar →</span>
+			</a>
 
-<!-- Explore Sections -->
-<section class="explore container">
-	<div class="explore-grid">
-		<a href="/portfolio" class="explore-card">
-			{#if explorePortfolioImg}
-				<img src={explorePortfolioImg} alt="Portfolio" loading="lazy" draggable="false" />
-			{/if}
-			<div class="explore-overlay">
-				<h2>Portfolio</h2>
-			</div>
-		</a>
+			<!-- Column 2: Latest from News -->
+			<a href={data.latestNews ? `/news/${data.latestNews.slug}` : '/news'} class="ledger-col" use:reveal={{ delay: 70 }}>
+				<div class="ledger-top">
+					<span class="mono-label ledger-kicker">Latest from News</span>
+					{#if latestNewsDate}
+						<span class="mono-label ledger-meta-tag">{latestNewsDate}</span>
+					{/if}
+				</div>
+				{#if data.latestNews}
+					<h2 class="ledger-heading">{data.latestNews.title}</h2>
+				{:else}
+					<h2 class="ledger-heading">Studio Notes &amp; Publications</h2>
+				{/if}
+				<span class="ledger-link mono-label">Read Story →</span>
+			</a>
 
-		<a href="/archive" class="explore-card">
-			{#if exploreArchiveImg}
-				<img src={exploreArchiveImg} alt="Archive" loading="lazy" draggable="false" />
-			{/if}
-			<div class="explore-overlay">
-				<h2>Archive</h2>
-			</div>
-		</a>
-
-		<a href="/about" class="explore-card">
-			{#if exploreAboutImg}
-				<img src={exploreAboutImg} alt="About" loading="lazy" draggable="false" />
-			{/if}
-			<div class="explore-overlay">
-				<h2>About</h2>
-			</div>
-		</a>
-	</div>
-</section>
-
-<NewsletterModal bind:open={showNewsletter} />
+			<!-- Column 3: Available Works -->
+			<a href="/available" class="ledger-col" use:reveal={{ delay: 140 }}>
+				<div class="ledger-top">
+					<span class="mono-label ledger-kicker">Acquisitions</span>
+					{#if data.availableCount > 0}
+						<span class="mono-label ledger-meta-tag">{data.availableCount} Available</span>
+					{/if}
+				</div>
+				<h2 class="ledger-heading">Bring Original Art Home</h2>
+				<p class="ledger-meta">Browse original paintings and mixed-media works currently available from the studio.</p>
+				<span class="ledger-link mono-label">Available Works →</span>
+			</a>
+		</div>
+	</section>
+</div>
 
 <style>
+	.home-gallery {
+		position: relative;
+	}
+
 	.hero {
-		margin-bottom: var(--space-2xl);
+		padding-top: var(--space-lg);
+		padding-bottom: var(--space-3xl);
 	}
 
-	.hero-carousel {
-		width: 95%;
-		max-width: var(--max-width);
-		margin: 0 auto;
-        margin-top: 40px;
-		border-radius: 28px;
-		overflow: hidden;
-	}
-
-	.hero-carousel :global(.carousel) {
-		border-radius: 28px;
-	}
-
-	.hero-carousel :global(.carousel-viewport) {
-		aspect-ratio: 16 / 9;
-	}
-
-	.welcome {
-		text-align: center;
-		padding: var(--space-3xl) 0;
-	}
-
-	.welcome-title {
-		font-size: var(--step-5);
-		font-weight: 500;
-		letter-spacing: -0.02em;
-	}
-
-	.welcome-subtitle {
-		font-size: var(--step-0);
-		color: var(--color-text-secondary);
-		margin-top: var(--space-sm);
-		letter-spacing: 0.01em;
-	}
-
-	/* Explore grid */
-	.explore {
+	/* Featured Work — Single Monograph Spotlight */
+	.featured-work {
 		padding-bottom: var(--space-4xl);
 	}
 
-	.explore-grid {
+	.featured-header {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: var(--space-md);
+		padding-top: var(--space-lg);
+		margin-bottom: var(--space-2xl);
+		border-top: 1px solid var(--md-outline-variant);
+	}
+
+	.featured-kicker {
+		color: var(--md-outline);
+		font-size: 0.7rem;
+	}
+
+	.featured-all-link {
+		color: var(--md-on-surface-variant);
+		font-size: 0.7rem;
+		border-bottom: 1px solid transparent;
+		transition:
+			color var(--dur-fast) var(--ease-gallery),
+			border-color var(--dur-fast) var(--ease-gallery);
+	}
+
+	.featured-all-link:hover {
+		color: var(--md-on-surface);
+		border-bottom-color: var(--md-on-surface);
+	}
+
+	.featured-stage {
+		width: fit-content;
+		max-width: 100%;
+		margin-inline: auto;
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 0.9rem;
+	}
+
+	.featured-frame {
+		display: block;
+		overflow: hidden;
+		border-radius: 0;
+		background: var(--md-surface-container-low);
+	}
+
+	.featured-frame img {
+		width: auto;
+		max-width: 100%;
+		max-height: 68vh;
+		height: auto;
+		display: block;
+		transition: transform var(--dur-slow) var(--ease-gallery);
+	}
+
+	.featured-frame:hover img {
+		transform: scale(1.015);
+	}
+
+	.featured-details {
+		display: flex;
+		flex-direction: row;
+		flex-wrap: wrap;
+		align-items: baseline;
+		justify-content: space-between;
+		column-gap: 1.5rem;
+		row-gap: 0.4rem;
+		min-width: 0;
+	}
+
+	.featured-details.has-image {
+		width: 0;
+		min-width: 100%;
+	}
+
+	.featured-info {
+		display: flex;
+		flex-direction: row;
+		flex-wrap: wrap;
+		align-items: baseline;
+		column-gap: 1rem;
+		row-gap: 0.25rem;
+		min-width: 0;
+	}
+
+	.featured-title {
+		font-family: var(--font-display);
+		font-size: var(--step-1);
+		font-weight: 400;
+		line-height: 1.25;
+		color: var(--md-on-surface);
+	}
+
+	.featured-title a {
+		color: inherit;
+		text-decoration: none;
+	}
+
+	.featured-title a:hover {
+		opacity: 0.78;
+	}
+
+	.featured-spec {
+		font-size: var(--step--1);
+		color: var(--md-outline);
+		line-height: 1.4;
+	}
+
+	.featured-link {
+		margin-left: auto;
+		font-size: 0.68rem;
+		padding-bottom: 0.12rem;
+		color: var(--md-on-surface);
+		border-bottom: 1px solid var(--md-outline-variant);
+		text-decoration: none;
+		white-space: nowrap;
+		transition: border-color var(--dur-fast) var(--ease-gallery);
+	}
+
+	.featured-link:hover {
+		border-bottom-color: var(--md-on-surface);
+	}
+
+	/* Clean 3-Column Typographic Ledger */
+	.ledger {
+		padding-bottom: var(--space-4xl);
+	}
+
+	.ledger-grid {
 		display: grid;
 		grid-template-columns: repeat(3, 1fr);
-		gap: var(--space-xl);
+		border-top: 1px solid var(--md-outline-variant);
 	}
 
-	.explore-card {
-		position: relative;
-		border-radius: var(--radius-xl);
-		overflow: hidden;
-		aspect-ratio: 1;
-		display: block;
-		transition: transform var(--transition-base);
-	}
-
-	.explore-card:hover {
-		opacity: 1;
-		transform: translateY(-6px);
-	}
-
-	.explore-card img {
-		width: 100%;
-		height: 100%;
-		object-fit: cover;
-		transition: transform var(--transition-slow);
-	}
-
-	.explore-card:hover img {
-		transform: scale(1.05);
-	}
-
-	.explore-overlay {
-		position: absolute;
-		inset: 0;
-		background: linear-gradient(to top, rgba(0, 0, 0, 0.45), transparent 50%);
+	.ledger-col {
 		display: flex;
-		align-items: flex-end;
-		justify-content: center;
-		padding: var(--space-xl);
-		transition: background var(--transition-base);
+		flex-direction: column;
+		gap: var(--space-md);
+		padding: var(--space-2xl) var(--space-xl);
+		border-right: 1px solid var(--md-outline-variant);
+		text-decoration: none;
+		color: inherit;
+		transition: background-color var(--dur-fast) var(--ease-gallery);
 	}
 
-	.explore-card:hover .explore-overlay {
-		background: linear-gradient(to top, rgba(0, 0, 0, 0.55), transparent 60%);
+	.ledger-col:first-child {
+		padding-left: 0;
 	}
 
-	.explore-overlay h2 {
-		color: white;
-		font-size: var(--step-0);
+	.ledger-col:last-child {
+		padding-right: 0;
+		border-right: none;
+	}
+
+	.ledger-col:hover {
+		opacity: 1;
+	}
+
+	.ledger-top {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: var(--space-sm);
+		flex-wrap: wrap;
+	}
+
+	.ledger-kicker {
+		color: var(--md-outline);
+		font-size: 0.68rem;
+	}
+
+	.ledger-meta-tag {
+		color: var(--md-on-surface-variant);
+		font-size: 0.68rem;
+	}
+
+	.ledger-heading {
+		font-family: var(--font-display);
+		font-size: var(--step-2);
 		font-weight: 400;
-		background: rgba(0, 0, 0, 0.15);
-		backdrop-filter: blur(12px);
-		-webkit-backdrop-filter: blur(12px);
-		padding: 0.4rem 1.2rem;
-		border-radius: 100px;
-		border: 1px solid rgba(255, 255, 255, 0.2);
+		line-height: 1.2;
+		color: var(--md-on-surface);
 	}
 
-	@media (max-width: 900px) {
-		.hero-carousel :global(.carousel-viewport) {
-			aspect-ratio: 16 / 9;
+	.ledger-meta {
+		font-size: var(--step--1);
+		color: var(--md-on-surface-variant);
+		line-height: 1.6;
+	}
+
+	.ledger-link {
+		margin-top: auto;
+		padding-top: var(--space-sm);
+		color: var(--md-on-surface);
+		width: fit-content;
+		border-bottom: 1px solid transparent;
+		transition: border-color var(--dur-fast) var(--ease-gallery);
+	}
+
+	.ledger-col:hover .ledger-link {
+		border-bottom-color: var(--md-on-surface);
+	}
+
+	@media (max-width: 960px) {
+		.featured-frame img {
+			max-height: 62vh;
 		}
-	}
 
-	@media (max-width: 768px) {
-		.explore-grid {
+		.ledger-grid {
 			grid-template-columns: 1fr;
-			gap: var(--space-lg);
 		}
 
-		.explore-card {
-			aspect-ratio: 3 / 1;
+		.ledger-col {
+			padding: var(--space-xl) 0;
+			border-right: none;
+			border-bottom: 1px solid var(--md-outline-variant);
+		}
+	}
+
+	@media (max-width: 640px) {
+		.hero {
+			padding-bottom: var(--space-2xl);
 		}
 
-		.explore-overlay {
-			align-items: center;
+		.featured-work,
+		.ledger {
+			padding-bottom: var(--space-3xl);
 		}
 
-		.welcome-title {
-			font-size: var(--step-4);
+		.featured-details {
+			column-gap: 0.85rem;
+		}
+
+		.featured-title {
+			font-size: var(--step-0);
 		}
 	}
 </style>

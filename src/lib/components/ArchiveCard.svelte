@@ -1,5 +1,6 @@
 <script>
 	import { assetUrl } from '$lib/directus';
+	import { reveal } from '$lib/actions/reveal';
 
 	/**
 	 * @type {{ item: object, basePath?: string }}
@@ -15,16 +16,15 @@
 		? item.category.replace(/-/g, ' ').replace(/\b\w/g, l => l.toUpperCase())
 		: '');
 
-	const categoryColors = {
-		'cultural-productions': '#7b61a5',
-		'urban-activism': '#c4724a',
-		'spatial-design': '#4a9c8c',
-		'specials': '#c44a6e',
+	const markerVars = {
+		'cultural-productions': 'var(--cat-cultural-productions)',
+		'urban-activism': 'var(--cat-urban-activism)',
+		'spatial-design': 'var(--cat-spatial-design)',
+		'specials': 'var(--cat-specials)'
 	};
 
-	let badgeColor = $derived(categoryColors[item.category] || 'rgba(30, 30, 30, 0.85)');
+	let markerColor = $derived(markerVars[item.category] || 'var(--md-outline)');
 
-	// Estimate read time from description length
 	let readTime = $derived(() => {
 		if (!item.description) return '';
 		const words = item.description.replace(/<[^>]*>/g, '').split(/\s+/).length;
@@ -33,28 +33,28 @@
 	});
 
 	let formattedDate = $derived(item.date_created
-		? new Date(item.date_created).toLocaleDateString('en-US', { month: 'long', year: 'numeric' })
+		? new Date(item.date_created).toLocaleDateString('en-US', { month: 'long', year: 'numeric' }).toUpperCase()
 		: '');
 </script>
 
-<a href="{basePath}/{item.category}/{item.slug}" class="archive-card">
+<a href="{basePath}/{item.category}/{item.slug}" class="archive-card" use:reveal>
 	<div class="card-image">
 		{#if imageUrl}
 			<img src={imageUrl} alt={item.title} loading="lazy" draggable="false" />
 		{/if}
-		{#if categoryLabel}
-			<span class="category-badge" style="background-color: {badgeColor}">{categoryLabel}</span>
-		{/if}
 	</div>
 
 	<div class="card-body">
-		{#if formattedDate || readTime()}
-			<div class="card-meta">
-				{#if formattedDate}<span>{formattedDate}</span>{/if}
-				{#if formattedDate && readTime()}<span class="meta-dot">·</span>{/if}
-				{#if readTime()}<span>{readTime()}</span>{/if}
-			</div>
-		{/if}
+		<div class="card-meta mono-label">
+			{#if categoryLabel}
+				<span class="meta-cat">
+					<span class="cat-marker" style="background-color: {markerColor};" aria-hidden="true"></span>
+					{categoryLabel}
+				</span>
+			{/if}
+			{#if formattedDate}<span>· {formattedDate}</span>{/if}
+			{#if readTime()}<span>· {readTime()}</span>{/if}
+		</div>
 
 		<h3 class="card-title">{item.title}</h3>
 
@@ -64,9 +64,8 @@
 			</p>
 		{/if}
 
-		<span class="card-link">
-			Read article
-			<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+		<span class="card-link mono-label">
+			Read article →
 		</span>
 	</div>
 </a>
@@ -76,20 +75,22 @@
 		display: block;
 		text-decoration: none;
 		color: inherit;
-		transition: transform var(--transition-base);
+		padding-bottom: var(--space-lg);
+		border-bottom: 1px solid var(--md-outline-variant);
+		transition: border-color var(--dur-fast) var(--ease-gallery);
 	}
 
 	.archive-card:hover {
 		opacity: 1;
-		transform: translateY(-4px);
+		border-bottom-color: var(--md-on-surface);
 	}
 
 	.card-image {
 		position: relative;
 		aspect-ratio: 16 / 10;
-		border-radius: var(--radius-lg);
+		border-radius: 0;
 		overflow: hidden;
-		background: var(--color-border-light);
+		background: var(--md-surface-container-low);
 		margin-bottom: var(--space-md);
 	}
 
@@ -97,68 +98,59 @@
 		width: 100%;
 		height: 100%;
 		object-fit: cover;
-		transition: transform var(--transition-slow);
+		transition: transform var(--dur-slow) var(--ease-gallery);
 	}
 
 	.archive-card:hover .card-image img {
-		transform: scale(1.03);
-	}
-
-	.category-badge {
-		position: absolute;
-		top: var(--space-md);
-		left: var(--space-md);
-		backdrop-filter: blur(8px);
-		color: white;
-		padding: 0.3rem 0.8rem;
-		border-radius: 100px;
-		font-size: 0.75rem;
-		font-weight: 500;
-		letter-spacing: 0.02em;
+		transform: scale(1.02);
 	}
 
 	.card-body {
-		padding: 0 var(--space-xs);
+		padding: 0;
 	}
 
 	.card-meta {
 		display: flex;
+		flex-wrap: wrap;
 		align-items: center;
-		gap: 0.4rem;
-		font-size: 0.8rem;
-		color: var(--color-text-muted);
+		gap: 0.35rem 0.5rem;
+		font-size: 0.68rem;
+		color: var(--md-outline);
 		margin-bottom: var(--space-sm);
 	}
 
-	.meta-dot {
-		font-size: 0.6rem;
+	.meta-cat {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.4rem;
+		color: var(--md-on-surface-variant);
 	}
 
 	.card-title {
-		font-size: var(--step-1);
-		font-weight: 500;
+		font-family: var(--font-display);
+		font-size: var(--step-2);
+		font-weight: 400;
 		margin-bottom: var(--space-sm);
-		line-height: 1.3;
+		line-height: 1.2;
+		color: var(--md-on-surface);
 	}
 
 	.card-excerpt {
 		font-size: var(--step--1);
-		color: var(--color-text-secondary);
-		line-height: 1.6;
+		color: var(--md-on-surface-variant);
+		line-height: 1.65;
 		margin-bottom: var(--space-md);
 	}
 
 	.card-link {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.35rem;
-		font-size: var(--step--1);
-		font-weight: 500;
-		color: var(--color-text);
-		transition: gap var(--transition-fast);
+		display: inline-block;
+		font-size: 0.7rem;
+		color: var(--md-on-surface);
+		border-bottom: 1px solid transparent;
+		transition: border-color var(--dur-fast) var(--ease-gallery);
 	}
 
 	.archive-card:hover .card-link {
-		gap: 0.6rem;
+		border-bottom-color: var(--md-on-surface);
 	}
 </style>

@@ -1,4 +1,4 @@
-import { f as getArchiveItem } from "../../../../../chunks/directus.js";
+import { i as getArchiveItem } from "../../../../../chunks/directus.js";
 import { error } from "@sveltejs/kit";
 const categoryNames = {
   "cultural-productions": "Cultural Productions",

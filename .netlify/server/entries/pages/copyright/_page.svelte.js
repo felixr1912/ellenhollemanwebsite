@@ -1,4 +1,4 @@
-import { h as head, s as stringify, e as escape_html } from "../../../chunks/index.js";
+import { h as head, s as stringify, d as escape_html } from "../../../chunks/index.js";
 import { S as SEO, h as html } from "../../../chunks/SEO.js";
 function _page($$renderer, $$props) {
   $$renderer.component(($$renderer2) => {

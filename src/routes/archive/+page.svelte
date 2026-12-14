@@ -7,22 +7,22 @@
 	let activeCategory = $state('all');
 
 	const categories = [
-		{ slug: 'all', title: 'All Articles' },
-		{ slug: 'cultural-productions', title: 'Cultural Productions' },
-		{ slug: 'urban-activism', title: 'Urban Activism' },
-		{ slug: 'spatial-design', title: 'Spatial Design' },
-		{ slug: 'specials', title: 'Specials' },
+		{ slug: 'all', title: 'All Articles', marker: null },
+		{ slug: 'cultural-productions', title: 'Cultural Productions', marker: 'var(--cat-cultural-productions)' },
+		{ slug: 'urban-activism', title: 'Urban Activism', marker: 'var(--cat-urban-activism)' },
+		{ slug: 'spatial-design', title: 'Spatial Design', marker: 'var(--cat-spatial-design)' },
+		{ slug: 'specials', title: 'Specials', marker: 'var(--cat-specials)' }
 	];
 
 	function getCategoryCount(slug) {
 		if (slug === 'all') return data.items.length;
-		return data.items.filter(i => i.category === slug).length;
+		return data.items.filter((i) => i.category === slug).length;
 	}
 
 	let filteredItems = $derived(
 		activeCategory === 'all'
 			? data.items
-			: data.items.filter(i => i.category === activeCategory)
+			: data.items.filter((i) => i.category === activeCategory)
 	);
 </script>
 
@@ -37,18 +37,24 @@
 
 <div class="container">
 	<section class="archive-section">
-		<h1 class="page-title"><em>{data.pageTitles.archive}</em></h1>
-		<p class="page-subtitle">Articles and writings on art, culture, and design</p>
+		<div class="archive-header">
+			<h1 class="page-title">{data.pageTitles.archive}</h1>
+			<p class="page-subtitle">Articles and writings on art, culture, and spatial design</p>
+		</div>
 
-		<!-- Category Filter -->
+		<!-- Hairline Category Filter Tabs -->
 		<div class="filter-pills">
 			{#each categories as cat}
 				<button
-					class="filter-pill"
+					class="m3-chip"
 					class:active={activeCategory === cat.slug}
-					onclick={() => activeCategory = cat.slug}
+					onclick={() => (activeCategory = cat.slug)}
 				>
-					{cat.title} ({getCategoryCount(cat.slug)})
+					{#if cat.marker}
+						<span class="cat-marker" style="background-color: {cat.marker};" aria-hidden="true"></span>
+					{/if}
+					<span>{cat.title}</span>
+					<span class="chip-count">{getCategoryCount(cat.slug)}</span>
 				</button>
 			{/each}
 		</div>
@@ -71,71 +77,60 @@
 		padding: var(--space-3xl) 0 var(--space-4xl);
 	}
 
-	.page-title {
-		font-size: var(--step-5);
-		font-weight: 600;
-		margin-bottom: var(--space-xs);
+	.archive-header {
+		padding-bottom: var(--space-xl);
+		border-bottom: 1px solid var(--md-outline-variant);
 	}
 
-	.page-title em {
-		font-style: normal;
-		font-weight: 500;
+	.page-title {
+		font-size: var(--step-5);
+		font-weight: 400;
+		margin-bottom: var(--space-xs);
 	}
 
 	.page-subtitle {
 		font-size: var(--step-0);
-		color: var(--color-text-secondary);
-		margin-bottom: var(--space-2xl);
+		color: var(--md-on-surface-variant);
 	}
 
 	.filter-pills {
 		display: flex;
 		flex-wrap: wrap;
-		gap: var(--space-sm);
+		gap: var(--space-sm) var(--space-lg);
+		padding: var(--space-md) 0;
+		border-bottom: 1px solid var(--md-outline-variant);
 		margin-bottom: var(--space-2xl);
 	}
 
-	.filter-pill {
-		padding: 0.4rem 1rem;
-		font-size: 0.85rem;
-		font-weight: 500;
-		color: var(--color-text);
-		border: 1px solid var(--glass-border);
-		border-radius: 100px;
-		background: var(--glass-bg);
-		backdrop-filter: var(--glass-blur);
-		-webkit-backdrop-filter: var(--glass-blur);
-		cursor: pointer;
-		transition: all var(--transition-fast);
-		white-space: nowrap;
-	}
-
-	.filter-pill:hover {
-		border-color: var(--color-accent);
-	}
-
-	.filter-pill.active {
-		background: var(--color-text);
-		color: var(--color-bg);
-		border-color: var(--color-text);
+	.chip-count {
+		font-family: var(--font-mono);
+		font-size: 0.7rem;
+		color: var(--md-outline);
+		font-variant-numeric: tabular-nums;
 	}
 
 	.archive-grid {
 		display: grid;
 		grid-template-columns: repeat(2, 1fr);
-		gap: var(--space-2xl);
+		gap: clamp(2rem, 4vw, 3.5rem);
 	}
 
 	.empty-state {
 		text-align: center;
-		color: var(--color-text-muted);
-		font-size: var(--step-1);
+		color: var(--md-outline);
+		font-size: var(--step-0);
 		padding: var(--space-4xl) 0;
 	}
 
 	@media (max-width: 768px) {
 		.archive-grid {
 			grid-template-columns: 1fr;
+		}
+	}
+
+	@media (max-width: 640px) {
+		.archive-section {
+			padding: var(--space-2xl) 0 var(--space-3xl);
 		}
 	}
 </style>

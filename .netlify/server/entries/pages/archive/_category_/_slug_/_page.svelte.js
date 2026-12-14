@@ -1,17 +1,17 @@
-import { h as head, s as stringify, f as attr_style, e as escape_html, d as derived } from "../../../../../chunks/index.js";
+import { h as head, s as stringify, b as attr_style, d as escape_html, f as derived } from "../../../../../chunks/index.js";
 import { C as Carousel } from "../../../../../chunks/Carousel.js";
 import { S as SEO, h as html } from "../../../../../chunks/SEO.js";
 import { c as assetUrl } from "../../../../../chunks/directus.js";
 function _page($$renderer, $$props) {
   $$renderer.component(($$renderer2) => {
     let { data } = $$props;
-    const categoryColors = {
-      "cultural-productions": "#7b61a5",
-      "urban-activism": "#c4724a",
-      "spatial-design": "#4a9c8c",
-      "specials": "#c44a6e"
+    const markerVars = {
+      "cultural-productions": "var(--cat-cultural-productions)",
+      "urban-activism": "var(--cat-urban-activism)",
+      "spatial-design": "var(--cat-spatial-design)",
+      "specials": "var(--cat-specials)"
     };
-    let badgeColor = derived(() => categoryColors[data.category] || "#666");
+    let markerColor = derived(() => markerVars[data.category] || "var(--md-outline)");
     let images = derived(() => (data.item.images || []).map((img) => assetUrl(img.directus_files_id, { width: "1400", quality: "90", format: "webp" })).filter(Boolean));
     let thumbnails = derived(() => (data.item.images || []).map((img) => assetUrl(img.directus_files_id, {
       width: "200",
@@ -23,14 +23,14 @@ function _page($$renderer, $$props) {
     let formattedDate = derived(() => () => {
       if (!data.item.date_published && !data.item.date_created) return "";
       const d = new Date(data.item.date_published || data.item.date_created);
-      return d.toLocaleDateString("en-US", { month: "long", year: "numeric" });
+      return d.toLocaleDateString("en-US", { month: "long", year: "numeric" }).toUpperCase();
     });
     let readTime = derived(() => () => {
-      if (!data.item.description) return "3 min read";
+      if (!data.item.description) return "3 MIN READ";
       const text = data.item.description.replace(/<[^>]*>/g, "");
       const words = text.split(/\s+/).length;
       const minutes = Math.max(1, Math.ceil(words / 200));
-      return `${minutes} min read`;
+      return `${minutes} MIN READ`;
     });
     head("1idzbo2", $$renderer2, ($$renderer3) => {
       $$renderer3.title(($$renderer4) => {
@@ -49,14 +49,21 @@ function _page($$renderer, $$props) {
       }) : "",
       type: "article"
     });
-    $$renderer2.push(`<!----> <article class="article-page svelte-1idzbo2"><div class="container"><a href="/archive" class="back-btn svelte-1idzbo2"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"></polyline></svg> Back to Archive</a> <div class="article-header svelte-1idzbo2"><span class="category-badge svelte-1idzbo2"${attr_style(`background-color: ${stringify(badgeColor())}`)}>${escape_html(data.categoryTitle)}</span> <h1 class="article-title svelte-1idzbo2">${escape_html(data.item.title)}</h1> <div class="article-meta svelte-1idzbo2">`);
+    $$renderer2.push(`<!----> <article class="article-page svelte-1idzbo2"><div class="container"><div class="article-top-bar svelte-1idzbo2"><a href="/archive" class="m3-back-btn">← Back to Archive</a></div> <div class="article-header svelte-1idzbo2"><div class="category-row mono-label svelte-1idzbo2"><span class="cat-marker"${attr_style(`background-color: ${stringify(markerColor())};`)} aria-hidden="true"></span> <span>${escape_html(data.categoryTitle)}</span></div> <h1 class="article-title svelte-1idzbo2">${escape_html(data.item.title)}</h1> <div class="article-meta mono-label svelte-1idzbo2">`);
     if (formattedDate()()) {
       $$renderer2.push("<!--[0-->");
-      $$renderer2.push(`<span class="meta-item svelte-1idzbo2"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" class="svelte-1idzbo2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg> ${escape_html(formattedDate()())}</span>`);
+      $$renderer2.push(`<span>${escape_html(formattedDate()())}</span>`);
     } else {
       $$renderer2.push("<!--[-1-->");
     }
-    $$renderer2.push(`<!--]--> <span class="meta-item svelte-1idzbo2"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" class="svelte-1idzbo2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg> ${escape_html(readTime()())}</span></div></div> `);
+    $$renderer2.push(`<!--]--> `);
+    if (formattedDate()()) {
+      $$renderer2.push("<!--[0-->");
+      $$renderer2.push(`<span>·</span>`);
+    } else {
+      $$renderer2.push("<!--[-1-->");
+    }
+    $$renderer2.push(`<!--]--> <span>${escape_html(readTime()())}</span></div></div> `);
     if (images().length > 0) {
       $$renderer2.push("<!--[0-->");
       $$renderer2.push(`<div class="article-carousel svelte-1idzbo2">`);

@@ -4,7 +4,13 @@
 
 	let { data } = $props();
 
-	let columnCount = $state(3);
+	let viewportWidth = $state(1200);
+
+	let columnCount = $derived.by(() => {
+		if (viewportWidth <= 600) return 1;
+		if (viewportWidth <= 900 || data.category === 'murals') return 2;
+		return 3;
+	});
 
 	let columns = $derived.by(() => {
 		const cols = Array.from({ length: columnCount }, () => []);
@@ -14,9 +20,7 @@
 
 	function updateColumns() {
 		if (typeof window === 'undefined') return;
-		if (window.innerWidth <= 600) columnCount = 1;
-		else if (window.innerWidth <= 900) columnCount = 2;
-		else columnCount = 3;
+		viewportWidth = window.innerWidth;
 	}
 
 	$effect(() => {
@@ -37,18 +41,22 @@
 
 <div class="container">
 	<section class="section">
-		<a href="/portfolio" class="back-btn">
-			<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
-			Back to Portfolio
+		<a href="/portfolio" class="m3-back-btn back-spacer">
+			← Back to Portfolio
 		</a>
 
 		<h1 class="section-title">{data.categoryTitle}</h1>
 
 		{#if data.artworks.length > 0}
-			<div class="masonry">
+			<div
+				class="masonry"
+				class:is-3col={columnCount === 3}
+				class:is-2col={columnCount === 2}
+				class:is-1col={columnCount === 1}
+			>
 				{#each columns as col}
 					<div class="masonry-col">
-						{#each col as artwork}
+						{#each col as artwork (artwork.id || artwork.slug)}
 							<ArtworkCard {artwork} />
 						{/each}
 					</div>
@@ -61,43 +69,53 @@
 </div>
 
 <style>
-	.back-btn {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.4em;
-		padding: 0.5rem 1.1rem;
-		font-size: var(--step--1);
-		font-weight: 500;
-		color: var(--color-text);
-		border: 1px solid var(--glass-border);
-		border-radius: 100px;
-		background: var(--glass-bg);
-		backdrop-filter: var(--glass-blur);
-		-webkit-backdrop-filter: var(--glass-blur);
+	.back-spacer {
 		margin-bottom: var(--space-lg);
-		transition: all var(--transition-fast);
-	}
-
-	.back-btn:hover {
-		border-color: var(--color-accent);
-		opacity: 1;
 	}
 
 	.masonry {
-		display: flex;
-		gap: var(--space-2xl);
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: clamp(1.75rem, 3vw, 3rem);
+		align-items: start;
+	}
+
+	.masonry.is-2col {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	.masonry.is-1col {
+		grid-template-columns: 1fr;
 	}
 
 	.masonry-col {
-		flex: 1;
+		min-width: 0;
 		display: flex;
 		flex-direction: column;
-		gap: var(--space-2xl);
+		gap: clamp(2rem, 3.5vw, 3.25rem);
+	}
+
+	@media (min-width: 901px) {
+		.masonry.is-3col .masonry-col:nth-child(2) {
+			margin-top: 3rem;
+		}
+	}
+
+	@media (max-width: 900px) {
+		.masonry {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+	}
+
+	@media (max-width: 600px) {
+		.masonry {
+			grid-template-columns: 1fr;
+		}
 	}
 
 	.empty-state {
 		text-align: center;
-		color: var(--color-text-muted);
+		color: var(--md-outline);
 		font-size: var(--step-1);
 		padding: var(--space-4xl) 0;
 	}

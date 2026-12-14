@@ -32,7 +32,6 @@
 		return end < today;
 	}
 
-	// Sort by end_date (descending), falling back to start date if no end_date
 	function sortDate(event) {
 		return new Date(event.end_date || event.date);
 	}
@@ -64,28 +63,31 @@
 
 <div class="container">
 	<section class="calendar-section">
-		<h1 class="page-title">{data.pageTitles.calendar}</h1>
-		<p class="page-subtitle">Upcoming shows and past exhibitions</p>
+		<div class="calendar-header">
+			<h1 class="page-title">{data.pageTitles.calendar}</h1>
+			<p class="page-subtitle">Current, upcoming, and past exhibitions</p>
+		</div>
 
-		<!-- Filter Pills -->
+		<!-- Hairline Filter Tabs -->
 		<div class="filter-pills">
-			<button class="filter-pill" class:active={activeFilter === 'all'} onclick={() => activeFilter = 'all'}>
-				All Events ({sortedEvents.length})
+			<button class="m3-chip" class:active={activeFilter === 'all'} onclick={() => activeFilter = 'all'}>
+				All Events <span class="chip-count">{sortedEvents.length}</span>
 			</button>
 			{#if happeningCount > 0}
-				<button class="filter-pill happening" class:active={activeFilter === 'happening'} onclick={() => activeFilter = 'happening'}>
-					Happening Currently ({happeningCount})
+				<button class="m3-chip happening" class:active={activeFilter === 'happening'} onclick={() => activeFilter = 'happening'}>
+					<span class="cat-marker" style="background-color: var(--cat-paintings);" aria-hidden="true"></span>
+					On View <span class="chip-count">{happeningCount}</span>
 				</button>
 			{/if}
-			<button class="filter-pill" class:active={activeFilter === 'upcoming'} onclick={() => activeFilter = 'upcoming'}>
-				Upcoming ({upcomingCount})
+			<button class="m3-chip" class:active={activeFilter === 'upcoming'} onclick={() => activeFilter = 'upcoming'}>
+				Upcoming <span class="chip-count">{upcomingCount}</span>
 			</button>
-			<button class="filter-pill" class:active={activeFilter === 'past'} onclick={() => activeFilter = 'past'}>
-				Past ({pastCount})
+			<button class="m3-chip" class:active={activeFilter === 'past'} onclick={() => activeFilter = 'past'}>
+				Past <span class="chip-count">{pastCount}</span>
 			</button>
 		</div>
 
-		<!-- Events List -->
+		<!-- Horizontal Exhibition Ledger -->
 		{#if filteredEvents.length > 0}
 			<div class="events-list">
 				{#each filteredEvents as event (event.id || event.title)}
@@ -93,7 +95,7 @@
 				{/each}
 			</div>
 		{:else}
-			<p class="empty-state">No events to show. Check back soon!</p>
+			<p class="empty-state">No events to show. Check back soon.</p>
 		{/if}
 	</section>
 </div>
@@ -103,69 +105,52 @@
 		padding: var(--space-3xl) 0 var(--space-4xl);
 	}
 
+	.calendar-header {
+		padding-bottom: var(--space-xl);
+		border-bottom: 1px solid var(--md-outline-variant);
+	}
+
 	.page-title {
 		font-size: var(--step-5);
-		font-weight: 500;
+		font-weight: 400;
 		margin-bottom: var(--space-xs);
 	}
 
 	.page-subtitle {
 		font-size: var(--step-0);
-		color: var(--color-text-secondary);
-		margin-bottom: var(--space-2xl);
+		color: var(--md-on-surface-variant);
 	}
 
 	.filter-pills {
 		display: flex;
 		flex-wrap: wrap;
-		gap: var(--space-sm);
-		margin-bottom: var(--space-2xl);
+		gap: var(--space-sm) var(--space-lg);
+		padding: var(--space-md) 0;
+		border-bottom: 1px solid var(--md-outline-variant);
 	}
 
-	.filter-pill {
-		padding: 0.4rem 1rem;
-		font-size: 0.85rem;
-		font-weight: 500;
-		color: var(--color-text);
-		border: 1px solid var(--glass-border);
-		border-radius: 100px;
-		background: var(--glass-bg);
-		backdrop-filter: var(--glass-blur);
-		-webkit-backdrop-filter: var(--glass-blur);
-		cursor: pointer;
-		transition: all var(--transition-fast);
-		white-space: nowrap;
-	}
-
-	.filter-pill:hover {
-		border-color: var(--color-accent);
-	}
-
-	.filter-pill.active {
-		background: var(--color-text);
-		color: var(--color-bg);
-		border-color: var(--color-text);
-	}
-
-	.filter-pill.happening {
-		border-color: #e67e22;
-		color: #e67e22;
-	}
-
-	.filter-pill.happening.active {
-		background: #e67e22;
-		color: white;
-		border-color: #e67e22;
+	.chip-count {
+		font-family: var(--font-mono);
+		font-size: 0.7rem;
+		color: var(--md-outline);
+		font-variant-numeric: tabular-nums;
 	}
 
 	.events-list {
-		max-width: 1000px;
+		display: flex;
+		flex-direction: column;
 	}
 
 	.empty-state {
 		text-align: center;
-		color: var(--color-text-muted);
-		font-size: var(--step-1);
+		color: var(--md-outline);
+		font-size: var(--step-0);
 		padding: var(--space-4xl) 0;
+	}
+
+	@media (max-width: 640px) {
+		.calendar-section {
+			padding: var(--space-2xl) 0 var(--space-3xl);
+		}
 	}
 </style>

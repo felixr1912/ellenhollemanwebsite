@@ -1,5 +1,6 @@
 <script>
 	import { assetUrl } from '$lib/directus';
+	import { reveal } from '$lib/actions/reveal';
 
 	/**
 	 * @type {{ artwork: object, showPrice?: boolean }}
@@ -11,35 +12,28 @@
 		? assetUrl(firstImage, { width: '600', quality: '80', format: 'webp' })
 		: '');
 
-	const categoryColors = {
-		'paintings': '#c4724a',
-		'mixed-media': '#4a9c8c',
-		'portraits': '#7b61a5',
-		'murals': '#c44a6e',
+	const markerVars = {
+		'paintings': 'var(--cat-paintings)',
+		'mixed-media': 'var(--cat-mixed-media)',
+		'portraits': 'var(--cat-portraits)',
+		'murals': 'var(--cat-murals)'
 	};
 
 	let categoryLabel = $derived(artwork.category
 		? artwork.category.replace(/-/g, ' ').replace(/\b\w/g, l => l.toUpperCase())
 		: '');
 
-	let badgeColor = $derived(categoryColors[artwork.category] || '#666');
-
+	let markerColor = $derived(markerVars[artwork.category] || 'var(--md-outline)');
 	let isAvailable = $derived(artwork.availability === 'available');
-
-	let isSold = $derived(artwork.availability === 'sold');
-
-	let isPrivateCollection = $derived(artwork.availability === 'private_collection');
-
-	let metaLine = $derived(() => {
-		const parts = [];
-		if (artwork.year) parts.push(artwork.year);
-		if (artwork.materials) parts.push(artwork.materials);
-		return parts.join(' • ');
-	});
+	let safeSlug = $derived((artwork.slug || String(artwork.id || 'item')).replace(/[^a-zA-Z0-9_-]/g, '-'));
 </script>
 
-<a href="/portfolio/{artwork.category}/{artwork.slug}" class="artwork-card">
-	<div class="artwork-image-wrap">
+<a
+	href="/portfolio/{artwork.category}/{artwork.slug}"
+	class="artwork-card"
+	use:reveal
+>
+	<div class="artwork-image-wrap" style="view-transition-name: artwork-{safeSlug};">
 		{#if imageUrl}
 			<img
 				src={imageUrl}
@@ -48,34 +42,32 @@
 				draggable="false"
 			/>
 		{/if}
-		{#if categoryLabel}
-			<span class="category-badge" style="background-color: {badgeColor}">{categoryLabel}</span>
-		{/if}
+	</div>
 
-		<div class="artwork-overlay">
-			<div class="overlay-content">
-				<div class="overlay-info">
-					<h3 class="overlay-title">{artwork.title}</h3>
-					{#if metaLine()}
-						<p class="overlay-meta">{metaLine()}</p>
-					{/if}
-					{#if artwork.dimensions}
-						<p class="overlay-dimensions">{artwork.dimensions}</p>
-					{/if}
-				</div>
-				<div class="overlay-bottom">
-					{#if artwork.price}
-						<span class="overlay-price">€{artwork.price.toLocaleString()}</span>
-					{/if}
-					{#if isAvailable}
-						<span class="availability-badge available">Available</span>
-					{:else if isSold}
-						<span class="availability-badge sold">Sold</span>
-					{:else if isPrivateCollection}
-						<span class="availability-badge private">Private Collection</span>
-					{/if}
-				</div>
-			</div>
+	<div class="wall-label">
+		<div class="label-top">
+			<h3 class="label-title">{artwork.title}</h3>
+			{#if showPrice && artwork.price}
+				<span class="label-price mono-label">€{artwork.price.toLocaleString()}</span>
+			{:else if isAvailable}
+				<span class="available-square" title="Available" aria-label="Available"></span>
+			{/if}
+		</div>
+		<div class="label-specs mono-label">
+			{#if categoryLabel}
+				<span class="spec-cat">
+					<span class="cat-marker" style="background-color: {markerColor};" aria-hidden="true"></span>
+					{categoryLabel}
+				</span>
+			{/if}
+			{#if artwork.dimensions}
+				<span>· {artwork.dimensions}</span>
+			{:else if artwork.year}
+				<span>· {artwork.year}</span>
+			{/if}
+			{#if showPrice && artwork.materials}
+				<span class="spec-materials">· {artwork.materials}</span>
+			{/if}
 		</div>
 	</div>
 </a>
@@ -85,143 +77,102 @@
 		display: block;
 		text-decoration: none;
 		color: inherit;
-		transition: transform var(--transition-base);
 	}
 
 	.artwork-card:hover {
 		opacity: 1;
-		transform: translateY(-4px);
 	}
 
 	.artwork-image-wrap {
 		position: relative;
-		border-radius: var(--radius-xl);
+		border-radius: 0;
 		overflow: hidden;
-		background: var(--color-bg);
-		border: 2px solid var(--color-border-light);
+		background: var(--md-surface-container-low);
+		border: none;
+		box-shadow:
+			0 12px 30px rgba(0, 0, 0, 0.08),
+			0 1px 4px rgba(0, 0, 0, 0.05);
+		transition:
+			transform var(--dur-base) var(--ease-gallery),
+			box-shadow var(--dur-base) var(--ease-gallery);
+	}
+
+	.artwork-card:hover .artwork-image-wrap {
+		transform: translateY(-3px);
+		box-shadow:
+			0 18px 40px rgba(0, 0, 0, 0.13),
+			0 2px 6px rgba(0, 0, 0, 0.06);
 	}
 
 	.artwork-image-wrap img {
 		width: 100%;
 		height: auto;
 		display: block;
-		transition: transform var(--transition-slow);
+		transition: transform var(--dur-slow) var(--ease-gallery);
 	}
 
 	.artwork-card:hover .artwork-image-wrap img {
-		transform: scale(1.05);
+		transform: scale(1.018);
 	}
 
-	.category-badge {
-		position: absolute;
-		top: var(--space-md);
-		right: var(--space-md);
-		z-index: 2;
-		color: white;
-		padding: 0.3rem 0.85rem;
-		border-radius: 100px;
-		font-size: 0.75rem;
-		font-weight: 500;
-		letter-spacing: 0.02em;
-		line-height: 1.4;
-	}
-
-	/* Hover overlay */
-	.artwork-overlay {
-		position: absolute;
-		inset: 0;
-		z-index: 1;
+	.wall-label {
+		padding: 0.78rem 0 0.1rem;
 		display: flex;
 		flex-direction: column;
-		justify-content: flex-end;
-		background: linear-gradient(
-			to top,
-			rgba(0, 0, 0, 0.75) 0%,
-			rgba(0, 0, 0, 0.4) 40%,
-			transparent 70%
-		);
-		opacity: 0;
-		transition: opacity var(--transition-base);
+		gap: 0.24rem;
 	}
 
-	.artwork-card:hover .artwork-overlay {
-		opacity: 1;
-	}
-
-	.overlay-content {
-		padding: var(--space-lg);
-		display: flex;
-		flex-direction: column;
-		gap: var(--space-md);
-	}
-
-	.overlay-info {
-		display: flex;
-		flex-direction: column;
-		gap: 0.15rem;
-	}
-
-	.overlay-title {
-		font-size: var(--step-1);
-		font-weight: 500;
-		color: white;
-		line-height: 1.25;
-	}
-
-	.overlay-meta {
-		font-size: var(--step--1);
-		color: rgba(255, 255, 255, 0.8);
-		font-weight: 400;
-	}
-
-	.overlay-dimensions {
-		font-size: var(--step--1);
-		color: rgba(255, 255, 255, 0.65);
-		font-weight: 400;
-	}
-
-	.overlay-bottom {
+	.label-top {
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
+		gap: var(--space-sm);
 	}
 
-	.overlay-price {
+	.label-title {
+		font-family: var(--font-display);
 		font-size: var(--step-0);
-		font-weight: 500;
-		color: white;
+		font-weight: 400;
+		color: var(--md-on-surface);
+		line-height: 1.25;
+		transition: opacity var(--dur-fast) var(--ease-gallery);
 	}
 
-	.availability-badge {
-		padding: 0.3rem 0.85rem;
-		border-radius: 100px;
-		font-size: 0.75rem;
-		font-weight: 500;
-		letter-spacing: 0.02em;
-		margin-left: auto;
+	.artwork-card:hover .label-title {
+		opacity: 0.72;
 	}
 
-	.availability-badge.available {
-		background: rgba(76, 175, 80, 0.85);
-		color: white;
+	.label-price {
+		font-size: 0.76rem;
+		color: var(--md-on-surface);
+		white-space: nowrap;
 	}
 
-	.availability-badge.sold {
-		background: rgba(255, 255, 255, 0.15);
-		backdrop-filter: blur(8px);
-		color: rgba(255, 255, 255, 0.85);
-		border: 1px solid rgba(255, 255, 255, 0.25);
+	.available-square {
+		width: 6px;
+		height: 6px;
+		border-radius: 0;
+		background: var(--md-on-surface);
+		flex-shrink: 0;
 	}
 
-	.availability-badge.private {
-		background: rgba(120, 100, 180, 0.75);
-		color: white;
+	.label-specs {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.2rem 0.45rem;
+		font-size: 0.68rem;
+		color: var(--md-outline);
 	}
 
-	/* Touch devices — always show overlay */
-	@media (hover: none) {
-		.artwork-overlay {
-			opacity: 1;
-		}
+	.spec-cat {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.4rem;
+	}
+
+	.spec-materials {
+		text-transform: none;
+		letter-spacing: 0.01em;
 	}
 </style>

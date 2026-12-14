@@ -9,10 +9,10 @@ function __memo(fn) {
 return {
 	appDir: "_app",
 	appPath: "_app",
-	assets: new Set(["favicon/android-chrome-192x192.png","favicon/android-chrome-384x384.png","favicon/apple-touch-icon.png","favicon/browserconfig.xml","favicon/favicon-16x16.png","favicon/favicon-32x32.png","favicon/favicon.ico","favicon/mstile-150x150.png","favicon/safari-pinned-tab.svg","favicon/site.webmanifest","forms/contact.html","robots.txt"]),
+	assets: new Set(["favicon/android-chrome-192x192.png","favicon/android-chrome-384x384.png","favicon/apple-touch-icon.png","favicon/browserconfig.xml","favicon/favicon-16x16.png","favicon/favicon-32x32.png","favicon/favicon.ico","favicon/mstile-150x150.png","favicon/safari-pinned-tab.svg","favicon/site.webmanifest","forms/contact.html","grain.png","robots.txt"]),
 	mimeTypes: {".png":"image/png",".xml":"text/xml",".svg":"image/svg+xml",".webmanifest":"application/manifest+json",".html":"text/html",".txt":"text/plain"},
 	_: {
-		client: {start:"_app/immutable/entry/start.ap2f9HRt.js",app:"_app/immutable/entry/app.DZlBPG_U.js",imports:["_app/immutable/entry/start.ap2f9HRt.js","_app/immutable/chunks/CVqSAaUm.js","_app/immutable/chunks/BNetmxHJ.js","_app/immutable/chunks/DU0QnG4q.js","_app/immutable/entry/app.DZlBPG_U.js","_app/immutable/chunks/BNetmxHJ.js","_app/immutable/chunks/e8rXfZKK.js","_app/immutable/chunks/CPXQzNQR.js","_app/immutable/chunks/DU0QnG4q.js","_app/immutable/chunks/XOVt2jyA.js","_app/immutable/chunks/B66ULYjj.js"],stylesheets:[],fonts:[],uses_env_dynamic_public:false},
+		client: {start:"_app/immutable/entry/start.d7JBSeol.js",app:"_app/immutable/entry/app._QoYEEv5.js",imports:["_app/immutable/entry/start.d7JBSeol.js","_app/immutable/chunks/BF9e2f9M.js","_app/immutable/chunks/Cxh86oBm.js","_app/immutable/chunks/DUlwYVz9.js","_app/immutable/entry/app._QoYEEv5.js","_app/immutable/chunks/DUlwYVz9.js","_app/immutable/chunks/Cxh86oBm.js","_app/immutable/chunks/Bzak7iHL.js","_app/immutable/chunks/BDAqEbDC.js","_app/immutable/chunks/Cpwyt3yj.js","_app/immutable/chunks/1i_jGI80.js"],stylesheets:[],fonts:[],uses_env_dynamic_public:false},
 		nodes: [
 			__memo(() => import('../server/nodes/0.js')),
 			__memo(() => import('../server/nodes/1.js')),
@@ -29,7 +29,9 @@ return {
 			__memo(() => import('../server/nodes/12.js')),
 			__memo(() => import('../server/nodes/13.js')),
 			__memo(() => import('../server/nodes/14.js')),
-			__memo(() => import('../server/nodes/15.js'))
+			__memo(() => import('../server/nodes/15.js')),
+			__memo(() => import('../server/nodes/16.js')),
+			__memo(() => import('../server/nodes/17.js'))
 		],
 		remotes: {
 			
@@ -99,38 +101,52 @@ return {
 				endpoint: null
 			},
 			{
+				id: "/news",
+				pattern: /^\/news\/?$/,
+				params: [],
+				page: { layouts: [0,], errors: [1,], leaf: 11 },
+				endpoint: null
+			},
+			{
+				id: "/news/[slug]",
+				pattern: /^\/news\/([^/]+?)\/?$/,
+				params: [{"name":"slug","optional":false,"rest":false,"chained":false}],
+				page: { layouts: [0,], errors: [1,], leaf: 12 },
+				endpoint: null
+			},
+			{
 				id: "/portfolio",
 				pattern: /^\/portfolio\/?$/,
 				params: [],
-				page: { layouts: [0,], errors: [1,], leaf: 11 },
+				page: { layouts: [0,], errors: [1,], leaf: 13 },
 				endpoint: null
 			},
 			{
 				id: "/portfolio/[category]",
 				pattern: /^\/portfolio\/([^/]+?)\/?$/,
 				params: [{"name":"category","optional":false,"rest":false,"chained":false}],
-				page: { layouts: [0,], errors: [1,], leaf: 12 },
+				page: { layouts: [0,], errors: [1,], leaf: 14 },
 				endpoint: null
 			},
 			{
 				id: "/portfolio/[category]/[slug]",
 				pattern: /^\/portfolio\/([^/]+?)\/([^/]+?)\/?$/,
 				params: [{"name":"category","optional":false,"rest":false,"chained":false},{"name":"slug","optional":false,"rest":false,"chained":false}],
-				page: { layouts: [0,], errors: [1,], leaf: 13 },
+				page: { layouts: [0,], errors: [1,], leaf: 15 },
 				endpoint: null
 			},
 			{
 				id: "/privacy-policy",
 				pattern: /^\/privacy-policy\/?$/,
 				params: [],
-				page: { layouts: [0,], errors: [1,], leaf: 14 },
+				page: { layouts: [0,], errors: [1,], leaf: 16 },
 				endpoint: null
 			},
 			{
 				id: "/terms-and-conditions",
 				pattern: /^\/terms-and-conditions\/?$/,
 				params: [],
-				page: { layouts: [0,], errors: [1,], leaf: 15 },
+				page: { layouts: [0,], errors: [1,], leaf: 17 },
 				endpoint: null
 			}
 		],

@@ -1,4 +1,4 @@
-import { b as attr, s as stringify, f as attr_style, e as escape_html, d as derived } from "./index.js";
+import { c as attr, s as stringify, b as attr_style, d as escape_html, f as derived } from "./index.js";
 import { c as assetUrl } from "./directus.js";
 import { h as html } from "./SEO.js";
 function ArchiveCard($$renderer, $$props) {
@@ -13,20 +13,20 @@ function ArchiveCard($$renderer, $$props) {
       format: "webp"
     }) : "");
     let categoryLabel = derived(() => item.category ? item.category.replace(/-/g, " ").replace(/\b\w/g, (l) => l.toUpperCase()) : "");
-    const categoryColors = {
-      "cultural-productions": "#7b61a5",
-      "urban-activism": "#c4724a",
-      "spatial-design": "#4a9c8c",
-      "specials": "#c44a6e"
+    const markerVars = {
+      "cultural-productions": "var(--cat-cultural-productions)",
+      "urban-activism": "var(--cat-urban-activism)",
+      "spatial-design": "var(--cat-spatial-design)",
+      "specials": "var(--cat-specials)"
     };
-    let badgeColor = derived(() => categoryColors[item.category] || "rgba(30, 30, 30, 0.85)");
+    let markerColor = derived(() => markerVars[item.category] || "var(--md-outline)");
     let readTime = derived(() => () => {
       if (!item.description) return "";
       const words = item.description.replace(/<[^>]*>/g, "").split(/\s+/).length;
       const minutes = Math.max(1, Math.ceil(words / 200));
       return `${minutes} min read`;
     });
-    let formattedDate = derived(() => item.date_created ? new Date(item.date_created).toLocaleDateString("en-US", { month: "long", year: "numeric" }) : "");
+    let formattedDate = derived(() => item.date_created ? new Date(item.date_created).toLocaleDateString("en-US", { month: "long", year: "numeric" }).toUpperCase() : "");
     $$renderer2.push(`<a${attr("href", `${stringify(basePath)}/${stringify(item.category)}/${stringify(item.slug)}`)} class="archive-card svelte-dkti08"><div class="card-image svelte-dkti08">`);
     if (imageUrl()) {
       $$renderer2.push("<!--[0-->");
@@ -34,49 +34,35 @@ function ArchiveCard($$renderer, $$props) {
     } else {
       $$renderer2.push("<!--[-1-->");
     }
-    $$renderer2.push(`<!--]--> `);
+    $$renderer2.push(`<!--]--></div> <div class="card-body svelte-dkti08"><div class="card-meta mono-label svelte-dkti08">`);
     if (categoryLabel()) {
       $$renderer2.push("<!--[0-->");
-      $$renderer2.push(`<span class="category-badge svelte-dkti08"${attr_style(`background-color: ${stringify(badgeColor())}`)}>${escape_html(categoryLabel())}</span>`);
+      $$renderer2.push(`<span class="meta-cat svelte-dkti08"><span class="cat-marker"${attr_style(`background-color: ${stringify(markerColor())};`)} aria-hidden="true"></span> ${escape_html(categoryLabel())}</span>`);
     } else {
       $$renderer2.push("<!--[-1-->");
     }
-    $$renderer2.push(`<!--]--></div> <div class="card-body svelte-dkti08">`);
-    if (formattedDate() || readTime()()) {
+    $$renderer2.push(`<!--]--> `);
+    if (formattedDate()) {
       $$renderer2.push("<!--[0-->");
-      $$renderer2.push(`<div class="card-meta svelte-dkti08">`);
-      if (formattedDate()) {
-        $$renderer2.push("<!--[0-->");
-        $$renderer2.push(`<span>${escape_html(formattedDate())}</span>`);
-      } else {
-        $$renderer2.push("<!--[-1-->");
-      }
-      $$renderer2.push(`<!--]--> `);
-      if (formattedDate() && readTime()()) {
-        $$renderer2.push("<!--[0-->");
-        $$renderer2.push(`<span class="meta-dot svelte-dkti08">·</span>`);
-      } else {
-        $$renderer2.push("<!--[-1-->");
-      }
-      $$renderer2.push(`<!--]--> `);
-      if (readTime()()) {
-        $$renderer2.push("<!--[0-->");
-        $$renderer2.push(`<span>${escape_html(readTime()())}</span>`);
-      } else {
-        $$renderer2.push("<!--[-1-->");
-      }
-      $$renderer2.push(`<!--]--></div>`);
+      $$renderer2.push(`<span>· ${escape_html(formattedDate())}</span>`);
     } else {
       $$renderer2.push("<!--[-1-->");
     }
-    $$renderer2.push(`<!--]--> <h3 class="card-title svelte-dkti08">${escape_html(item.title)}</h3> `);
+    $$renderer2.push(`<!--]--> `);
+    if (readTime()()) {
+      $$renderer2.push("<!--[0-->");
+      $$renderer2.push(`<span>· ${escape_html(readTime()())}</span>`);
+    } else {
+      $$renderer2.push("<!--[-1-->");
+    }
+    $$renderer2.push(`<!--]--></div> <h3 class="card-title svelte-dkti08">${escape_html(item.title)}</h3> `);
     if (item.description) {
       $$renderer2.push("<!--[0-->");
       $$renderer2.push(`<p class="card-excerpt svelte-dkti08">${html(item.description.replace(/<[^>]*>/g, "").substring(0, 150))}${escape_html(item.description.length > 150 ? "..." : "")}</p>`);
     } else {
       $$renderer2.push("<!--[-1-->");
     }
-    $$renderer2.push(`<!--]--> <span class="card-link svelte-dkti08">Read article <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg></span></div></a>`);
+    $$renderer2.push(`<!--]--> <span class="card-link mono-label svelte-dkti08">Read article →</span></div></a>`);
   });
 }
 export {

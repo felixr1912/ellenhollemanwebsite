@@ -10,9 +10,9 @@
       "_internal.js"
     ]
   },
-  "_ArchiveCard.BXlgQTHH.css": {
-    "file": "_app/immutable/assets/ArchiveCard.BXlgQTHH.css",
-    "src": "_ArchiveCard.BXlgQTHH.css"
+  "_ArchiveCard.ORLIsjWW.css": {
+    "file": "_app/immutable/assets/ArchiveCard.ORLIsjWW.css",
+    "src": "_ArchiveCard.ORLIsjWW.css"
   },
   "_ArchiveCard.js": {
     "file": "chunks/ArchiveCard.js",
@@ -23,12 +23,12 @@
       "_SEO.js"
     ],
     "css": [
-      "_app/immutable/assets/ArchiveCard.BXlgQTHH.css"
+      "_app/immutable/assets/ArchiveCard.ORLIsjWW.css"
     ]
   },
-  "_ArtworkCard.BZiEPEtl.css": {
-    "file": "_app/immutable/assets/ArtworkCard.BZiEPEtl.css",
-    "src": "_ArtworkCard.BZiEPEtl.css"
+  "_ArtworkCard.B9QjjABf.css": {
+    "file": "_app/immutable/assets/ArtworkCard.B9QjjABf.css",
+    "src": "_ArtworkCard.B9QjjABf.css"
   },
   "_ArtworkCard.js": {
     "file": "chunks/ArtworkCard.js",
@@ -38,12 +38,16 @@
       "_directus.js"
     ],
     "css": [
-      "_app/immutable/assets/ArtworkCard.BZiEPEtl.css"
+      "_app/immutable/assets/ArtworkCard.B9QjjABf.css"
     ]
   },
-  "_Carousel.DsYUTFtu.css": {
-    "file": "_app/immutable/assets/Carousel.DsYUTFtu.css",
-    "src": "_Carousel.DsYUTFtu.css"
+  "_ArtworkIndexList.svelte_svelte_type_style_lang.js": {
+    "file": "chunks/ArtworkIndexList.svelte_svelte_type_style_lang.js",
+    "name": "ArtworkIndexList.svelte_svelte_type_style_lang"
+  },
+  "_Carousel.DkruMdS_.css": {
+    "file": "_app/immutable/assets/Carousel.DkruMdS_.css",
+    "src": "_Carousel.DkruMdS_.css"
   },
   "_Carousel.js": {
     "file": "chunks/Carousel.js",
@@ -52,12 +56,12 @@
       "_index.js"
     ],
     "css": [
-      "_app/immutable/assets/Carousel.DsYUTFtu.css"
+      "_app/immutable/assets/Carousel.DkruMdS_.css"
     ]
   },
-  "_ContactForm.Dj_uHNwg.css": {
-    "file": "_app/immutable/assets/ContactForm.Dj_uHNwg.css",
-    "src": "_ContactForm.Dj_uHNwg.css"
+  "_ContactForm.Dut8TUnm.css": {
+    "file": "_app/immutable/assets/ContactForm.Dut8TUnm.css",
+    "src": "_ContactForm.Dut8TUnm.css"
   },
   "_ContactForm.js": {
     "file": "chunks/ContactForm.js",
@@ -66,21 +70,7 @@
       "_index.js"
     ],
     "css": [
-      "_app/immutable/assets/ContactForm.Dj_uHNwg.css"
-    ]
-  },
-  "_NewsletterModal.jobEsCHR.css": {
-    "file": "_app/immutable/assets/NewsletterModal.jobEsCHR.css",
-    "src": "_NewsletterModal.jobEsCHR.css"
-  },
-  "_NewsletterModal.js": {
-    "file": "chunks/NewsletterModal.js",
-    "name": "NewsletterModal",
-    "imports": [
-      "_index.js"
-    ],
-    "css": [
-      "_app/immutable/assets/NewsletterModal.jobEsCHR.css"
+      "_app/immutable/assets/ContactForm.Dut8TUnm.css"
     ]
   },
   "_SEO.js": {
@@ -196,7 +186,7 @@
       "_index.js"
     ],
     "css": [
-      "_app/immutable/assets/_error.ijLKeDPM.css"
+      "_app/immutable/assets/_error.D8qiRx9W.css"
     ]
   },
   "src/routes/+layout.js": {
@@ -205,7 +195,7 @@
     "src": "src/routes/+layout.js",
     "isEntry": true,
     "css": [
-      "_app/immutable/assets/_layout.B1yGGUsP.css"
+      "_app/immutable/assets/_layout.CU2sPrO4.css"
     ]
   },
   "src/routes/+layout.server.js": {
@@ -224,10 +214,13 @@
     "isEntry": true,
     "imports": [
       "_index.js",
-      "_index2.js"
+      "_index2.js",
+      "_exports.js",
+      "_utils.js",
+      "_root.js"
     ],
     "css": [
-      "_app/immutable/assets/_layout.BKmhwd8B.css"
+      "_app/immutable/assets/_layout.DRwwqNu-.css"
     ]
   },
   "src/routes/+page.server.js": {
@@ -247,12 +240,11 @@
     "imports": [
       "_index.js",
       "_Carousel.js",
-      "_NewsletterModal.js",
       "_SEO.js",
       "_directus.js"
     ],
     "css": [
-      "_app/immutable/assets/_page.JhHCa7Kh.css"
+      "_app/immutable/assets/_page.jT6_ehaW.css"
     ]
   },
   "src/routes/about/+page.server.js": {
@@ -276,7 +268,7 @@
       "_directus.js"
     ],
     "css": [
-      "_app/immutable/assets/_page.2b6K9YPS.css"
+      "_app/immutable/assets/_page.TcELUXLp.css"
     ]
   },
   "src/routes/archive/+page.server.js": {
@@ -299,7 +291,7 @@
       "_SEO.js"
     ],
     "css": [
-      "_app/immutable/assets/_page.By7lSknB.css"
+      "_app/immutable/assets/_page.CEcWAKd6.css"
     ]
   },
   "src/routes/archive/[category]/+page.server.js": {
@@ -322,7 +314,7 @@
       "_SEO.js"
     ],
     "css": [
-      "_app/immutable/assets/_page.BuxQqIPG.css"
+      "_app/immutable/assets/_page.DFBzgwBC.css"
     ]
   },
   "src/routes/archive/[category]/[slug]/+page.server.js": {
@@ -346,7 +338,7 @@
       "_directus.js"
     ],
     "css": [
-      "_app/immutable/assets/_page.BFcVbNaE.css"
+      "_app/immutable/assets/_page.SOCwYaaW.css"
     ]
   },
   "src/routes/available/+page.server.js": {
@@ -366,10 +358,12 @@
     "imports": [
       "_index.js",
       "_ArtworkCard.js",
+      "_directus.js",
+      "_ArtworkIndexList.svelte_svelte_type_style_lang.js",
       "_SEO.js"
     ],
     "css": [
-      "_app/immutable/assets/_page.B2pZp36q.css"
+      "_app/immutable/assets/_page.BBVbhksJ.css"
     ]
   },
   "src/routes/calendar/+page.server.js": {
@@ -392,7 +386,7 @@
       "_SEO.js"
     ],
     "css": [
-      "_app/immutable/assets/_page.CDASCorh.css"
+      "_app/immutable/assets/_page.D_hIMwBG.css"
     ]
   },
   "src/routes/contact/+page.svelte": {
@@ -403,11 +397,10 @@
     "imports": [
       "_index.js",
       "_ContactForm.js",
-      "_NewsletterModal.js",
       "_SEO.js"
     ],
     "css": [
-      "_app/immutable/assets/_page.Ta_pCHlU.css"
+      "_app/immutable/assets/_page.Bq4rpLpV.css"
     ]
   },
   "src/routes/copyright/+page.server.js": {
@@ -432,6 +425,53 @@
       "_app/immutable/assets/_page.D0E6CofQ.css"
     ]
   },
+  "src/routes/news/+page.server.js": {
+    "file": "entries/pages/news/_page.server.js",
+    "name": "entries/pages/news/_page.server",
+    "src": "src/routes/news/+page.server.js",
+    "isEntry": true,
+    "imports": [
+      "_directus.js"
+    ]
+  },
+  "src/routes/news/+page.svelte": {
+    "file": "entries/pages/news/_page.svelte.js",
+    "name": "entries/pages/news/_page.svelte",
+    "src": "src/routes/news/+page.svelte",
+    "isEntry": true,
+    "imports": [
+      "_index.js",
+      "_SEO.js",
+      "_directus.js"
+    ],
+    "css": [
+      "_app/immutable/assets/_page.BTxIt8XS.css"
+    ]
+  },
+  "src/routes/news/[slug]/+page.server.js": {
+    "file": "entries/pages/news/_slug_/_page.server.js",
+    "name": "entries/pages/news/_slug_/_page.server",
+    "src": "src/routes/news/[slug]/+page.server.js",
+    "isEntry": true,
+    "imports": [
+      "_directus.js"
+    ]
+  },
+  "src/routes/news/[slug]/+page.svelte": {
+    "file": "entries/pages/news/_slug_/_page.svelte.js",
+    "name": "entries/pages/news/_slug_/_page.svelte",
+    "src": "src/routes/news/[slug]/+page.svelte",
+    "isEntry": true,
+    "imports": [
+      "_index.js",
+      "_Carousel.js",
+      "_SEO.js",
+      "_directus.js"
+    ],
+    "css": [
+      "_app/immutable/assets/_page.CQOFr2Wd.css"
+    ]
+  },
   "src/routes/portfolio/+page.server.js": {
     "file": "entries/pages/portfolio/_page.server.js",
     "name": "entries/pages/portfolio/_page.server",
@@ -449,10 +489,12 @@
     "imports": [
       "_index.js",
       "_ArtworkCard.js",
+      "_directus.js",
+      "_ArtworkIndexList.svelte_svelte_type_style_lang.js",
       "_SEO.js"
     ],
     "css": [
-      "_app/immutable/assets/_page.tU4oADhl.css"
+      "_app/immutable/assets/_page.D9Au69kx.css"
     ]
   },
   "src/routes/portfolio/[category]/+page.server.js": {
@@ -475,7 +517,7 @@
       "_SEO.js"
     ],
     "css": [
-      "_app/immutable/assets/_page.tTJXLbU0.css"
+      "_app/immutable/assets/_page.FpfkmYZA.css"
     ]
   },
   "src/routes/portfolio/[category]/[slug]/+page.server.js": {
@@ -494,13 +536,12 @@
     "isEntry": true,
     "imports": [
       "_index.js",
-      "_Carousel.js",
       "_ContactForm.js",
       "_SEO.js",
       "_directus.js"
     ],
     "css": [
-      "_app/immutable/assets/_page.CUCbnMdH.css"
+      "_app/immutable/assets/_page.CbRbl6zo.css"
     ]
   },
   "src/routes/privacy-policy/+page.server.js": {

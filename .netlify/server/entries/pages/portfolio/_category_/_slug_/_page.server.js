@@ -1,4 +1,4 @@
-import { j as getArtwork } from "../../../../../chunks/directus.js";
+import { l as getArtwork } from "../../../../../chunks/directus.js";
 import { error } from "@sveltejs/kit";
 const categoryNames = {
   paintings: "Paintings",

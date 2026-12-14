@@ -1,65 +1,69 @@
 <script>
 	import ArtworkCard from '$lib/components/ArtworkCard.svelte';
+	import ArtworkIndexList from '$lib/components/ArtworkIndexList.svelte';
 	import SEO from '$lib/components/SEO.svelte';
 
 	let { data } = $props();
 
 	let activeCategory = $state('all');
 	let activeAvailability = $state('all');
-	let columnCount = $state(3);
+	let viewMode = $state('gallery');
+	let viewportWidth = $state(1200);
 
 	const categories = [
-		{ slug: 'all', title: 'All' },
-		{ slug: 'paintings', title: 'Paintings' },
-		{ slug: 'mixed-media', title: 'Mixed Media' },
-		{ slug: 'murals', title: 'Murals' },
-		{ slug: 'portraits', title: 'Portraits' },
+		{ slug: 'all', title: 'All', marker: null },
+		{ slug: 'paintings', title: 'Paintings', marker: 'var(--cat-paintings)' },
+		{ slug: 'mixed-media', title: 'Mixed Media', marker: 'var(--cat-mixed-media)' },
+		{ slug: 'murals', title: 'Murals', marker: 'var(--cat-murals)' },
+		{ slug: 'portraits', title: 'Portraits', marker: 'var(--cat-portraits)' }
 	];
 
 	const availabilities = [
 		{ slug: 'all', title: 'All Works' },
 		{ slug: 'available', title: 'Available' },
-		{ slug: 'private', title: 'Private Collection' },
+		{ slug: 'private', title: 'Private Collection' }
 	];
 
 	function getCategoryCount(slug) {
 		if (slug === 'all') return data.artworks.length;
-		return data.artworks.filter(a => a.category === slug).length;
+		return data.artworks.filter((a) => a.category === slug).length;
 	}
 
 	function getAvailabilityCount(slug) {
 		if (slug === 'all') return data.artworks.length;
-		if (slug === 'available') return data.artworks.filter(a => a.availability === 'available').length;
-		if (slug === 'private') return data.artworks.filter(a => a.availability === 'private_collection').length;
+		if (slug === 'available') return data.artworks.filter((a) => a.availability === 'available').length;
+		if (slug === 'private') return data.artworks.filter((a) => a.availability === 'private_collection').length;
 		return 0;
 	}
 
 	let filteredArtworks = $derived.by(() => {
 		let result = data.artworks;
 		if (activeCategory !== 'all') {
-			result = result.filter(a => a.category === activeCategory);
+			result = result.filter((a) => a.category === activeCategory);
 		}
 		if (activeAvailability === 'available') {
-			result = result.filter(a => a.availability === 'available');
+			result = result.filter((a) => a.availability === 'available');
 		} else if (activeAvailability === 'private') {
-			result = result.filter(a => a.availability === 'private_collection');
+			result = result.filter((a) => a.availability === 'private_collection');
 		}
 		return result;
 	});
 
-	// Distribute items round-robin across columns so reading order is left→right, top→bottom
+	let columnCount = $derived.by(() => {
+		if (viewportWidth <= 600) return 1;
+		if (viewportWidth <= 900 || activeCategory === 'murals') return 2;
+		return 3;
+	});
+
 	let columns = $derived.by(() => {
 		const cols = Array.from({ length: columnCount }, () => []);
 		filteredArtworks.forEach((item, i) => cols[i % columnCount].push(item));
 		return cols;
 	});
 
-	// Update column count based on viewport width
 	function updateColumns() {
 		if (typeof window === 'undefined') return;
-		if (window.innerWidth <= 600) columnCount = 1;
-		else if (window.innerWidth <= 900) columnCount = 2;
-		else columnCount = 3;
+		viewportWidth = window.innerWidth;
 	}
 
 	$effect(() => {
@@ -80,52 +84,94 @@
 
 <div class="container">
 	<section class="portfolio-section">
-		<h1 class="page-title"><em>{data.pageTitles.portfolio}</em></h1>
-		<p class="page-subtitle">A curated collection of visual artworks</p>
+		<div class="page-header">
+			<div>
+				<h1 class="page-title">{data.pageTitles.portfolio}</h1>
+				<p class="page-subtitle">Paintings, mixed media, murals, and portraits</p>
+			</div>
 
-		<!-- Category Filter -->
-		<div class="filter-group">
-			<span class="filter-label">Category</span>
-			<div class="filter-pills">
-				{#each categories as cat}
-					<button
-						class="filter-pill"
-						class:active={activeCategory === cat.slug}
-						onclick={() => activeCategory = cat.slug}
-					>
-						{cat.title} ({getCategoryCount(cat.slug)})
-					</button>
-				{/each}
+			<div class="view-toggle" role="group" aria-label="Display mode">
+				<button
+					type="button"
+					class="view-toggle-btn"
+					class:active={viewMode === 'gallery'}
+					onclick={() => (viewMode = 'gallery')}
+					aria-pressed={viewMode === 'gallery'}
+				>
+					Gallery
+				</button>
+				<button
+					type="button"
+					class="view-toggle-btn"
+					class:active={viewMode === 'index'}
+					onclick={() => (viewMode = 'index')}
+					aria-pressed={viewMode === 'index'}
+				>
+					Index
+				</button>
 			</div>
 		</div>
 
-		<!-- Availability Filter -->
-		<div class="filter-group">
-			<span class="filter-label">Availability</span>
-			<div class="filter-pills">
-				{#each availabilities as avail}
-					<button
-						class="filter-pill"
-						class:active={activeAvailability === avail.slug}
-						onclick={() => activeAvailability = avail.slug}
-					>
-						{avail.title} {#if getAvailabilityCount(avail.slug) > 0} ({getAvailabilityCount(avail.slug)}){/if}
-					</button>
-				{/each}
+		<!-- Hairline Filter Bar -->
+		<div class="filters-bar">
+			<div class="filter-group">
+				<span class="filter-label mono-label">Medium</span>
+				<div class="filter-pills">
+					{#each categories as cat}
+						<button
+							class="m3-chip"
+							class:active={activeCategory === cat.slug}
+							onclick={() => (activeCategory = cat.slug)}
+						>
+							{#if cat.marker}
+								<span class="cat-marker" style="background-color: {cat.marker};" aria-hidden="true"></span>
+							{/if}
+							<span>{cat.title}</span>
+							<span class="chip-count">{getCategoryCount(cat.slug)}</span>
+						</button>
+					{/each}
+				</div>
+			</div>
+
+			<div class="filter-group">
+				<span class="filter-label mono-label">Status</span>
+				<div class="filter-pills">
+					{#each availabilities as avail}
+						<button
+							class="m3-chip"
+							class:active={activeAvailability === avail.slug}
+							onclick={() => (activeAvailability = avail.slug)}
+						>
+							<span>{avail.title}</span>
+							{#if getAvailabilityCount(avail.slug) > 0}
+								<span class="chip-count">{getAvailabilityCount(avail.slug)}</span>
+							{/if}
+						</button>
+					{/each}
+				</div>
 			</div>
 		</div>
 
-		<!-- Artwork Grid -->
+		<!-- Artwork Grid / Index -->
 		{#if filteredArtworks.length > 0}
-			<div class="masonry">
-				{#each columns as col, colIdx}
-					<div class="masonry-col">
-						{#each col as artwork (artwork.id || artwork.slug)}
-							<ArtworkCard {artwork} />
-						{/each}
-					</div>
-				{/each}
-			</div>
+			{#if viewMode === 'gallery'}
+				<div
+					class="masonry"
+					class:is-3col={columnCount === 3}
+					class:is-2col={columnCount === 2}
+					class:is-1col={columnCount === 1}
+				>
+					{#each columns as col}
+						<div class="masonry-col">
+							{#each col as artwork (artwork.id || artwork.slug)}
+								<ArtworkCard {artwork} />
+							{/each}
+						</div>
+					{/each}
+				</div>
+			{:else}
+				<ArtworkIndexList artworks={filteredArtworks} />
+			{/if}
 		{:else}
 			<p class="empty-state">No artworks match the selected filters.</p>
 		{/if}
@@ -137,81 +183,112 @@
 		padding: var(--space-3xl) 0 var(--space-4xl);
 	}
 
+	.page-header {
+		display: flex;
+		align-items: flex-end;
+		justify-content: space-between;
+		gap: var(--space-lg);
+		flex-wrap: wrap;
+		padding-bottom: var(--space-xl);
+		border-bottom: 1px solid var(--md-outline-variant);
+	}
+
 	.page-title {
 		font-size: var(--step-5);
 		margin-bottom: var(--space-xs);
 	}
-	.page-title em {
-		font-style: normal;
-		font-weight: 500;
-	}
 
 	.page-subtitle {
 		font-size: var(--step-0);
-		color: var(--color-text-secondary);
-		margin-bottom: var(--space-2xl);
+		color: var(--md-on-surface-variant);
+		margin: 0;
+	}
+
+	.filters-bar {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		gap: var(--space-md) var(--space-2xl);
+		padding: var(--space-md) 0;
+		border-bottom: 1px solid var(--md-outline-variant);
 	}
 
 	.filter-group {
-		margin-bottom: var(--space-lg);
+		display: flex;
+		align-items: center;
+		flex-wrap: wrap;
+		gap: var(--space-sm) var(--space-lg);
 	}
 
 	.filter-label {
-		display: block;
-		font-size: var(--step--1);
-		color: var(--color-text-secondary);
-		margin-bottom: var(--space-sm);
-		font-weight: 500;
+		font-size: 0.68rem;
+		color: var(--md-outline);
 	}
 
 	.filter-pills {
 		display: flex;
 		flex-wrap: wrap;
-		gap: var(--space-sm);
+		gap: var(--space-sm) var(--space-lg);
 	}
 
-	.filter-pill {
-		padding: 0.4rem 1rem;
-		font-size: 0.85rem;
-		font-weight: 500;
-		color: var(--color-text);
-		border: 1px solid var(--glass-border);
-		border-radius: 100px;
-		background: var(--glass-bg);
-		backdrop-filter: var(--glass-blur);
-		-webkit-backdrop-filter: var(--glass-blur);
-		cursor: pointer;
-		transition: all var(--transition-fast);
-		white-space: nowrap;
-	}
-
-	.filter-pill:hover {
-		border-color: var(--color-accent);
-	}
-
-	.filter-pill.active {
-		background: var(--color-text);
-		color: var(--color-bg);
-		border-color: var(--color-text);
+	.chip-count {
+		font-family: var(--font-mono);
+		font-size: 0.7rem;
+		color: var(--md-outline);
+		font-variant-numeric: tabular-nums;
 	}
 
 	.masonry {
-		display: flex;
-		gap: var(--space-xl);
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: clamp(1.75rem, 3vw, 3rem);
+		align-items: start;
 		margin-top: var(--space-2xl);
 	}
 
+	.masonry.is-2col {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	.masonry.is-1col {
+		grid-template-columns: 1fr;
+	}
+
 	.masonry-col {
-		flex: 1;
+		min-width: 0;
 		display: flex;
 		flex-direction: column;
-		gap: var(--space-xl);
+		gap: clamp(2rem, 3.5vw, 3.25rem);
+	}
+
+	@media (min-width: 901px) {
+		.masonry.is-3col .masonry-col:nth-child(2) {
+			margin-top: 3rem;
+		}
+	}
+
+	@media (max-width: 900px) {
+		.masonry {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+	}
+
+	@media (max-width: 640px) {
+		.portfolio-section {
+			padding: var(--space-2xl) 0 var(--space-3xl);
+		}
+	}
+
+	@media (max-width: 600px) {
+		.masonry {
+			grid-template-columns: 1fr;
+		}
 	}
 
 	.empty-state {
 		text-align: center;
-		color: var(--color-text-muted);
-		font-size: var(--step-1);
+		color: var(--md-outline);
+		font-size: var(--step-0);
 		padding: var(--space-4xl) 0;
 	}
 </style>

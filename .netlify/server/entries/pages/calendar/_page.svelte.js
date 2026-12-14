@@ -1,4 +1,4 @@
-import { b as attr, e as escape_html, a as attr_class, d as derived, h as head, s as stringify, c as ensure_array_like } from "../../../chunks/index.js";
+import { a as attr_class, d as escape_html, c as attr, f as derived, h as head, s as stringify, e as ensure_array_like } from "../../../chunks/index.js";
 import { c as assetUrl } from "../../../chunks/directus.js";
 import { h as html, S as SEO } from "../../../chunks/SEO.js";
 function EventCard($$renderer, $$props) {
@@ -7,11 +7,11 @@ function EventCard($$renderer, $$props) {
     let imageUrl = derived(() => event.image ? assetUrl(event.image, { width: "600", quality: "80", format: "webp" }) : "");
     let formattedDate = derived(() => () => {
       if (!event.date) return "";
-      const opts = { month: "long", day: "numeric", year: "numeric" };
-      const startStr = new Date(event.date).toLocaleDateString("en-US", opts);
+      const opts = { month: "short", day: "numeric", year: "numeric" };
+      const startStr = new Date(event.date).toLocaleDateString("en-US", opts).toUpperCase();
       if (event.end_date && event.end_date !== event.date) {
-        const endStr = new Date(event.end_date).toLocaleDateString("en-US", opts);
-        return `${startStr} – ${endStr}`;
+        const endStr = new Date(event.end_date).toLocaleDateString("en-US", opts).toUpperCase();
+        return `${startStr} — ${endStr}`;
       }
       return startStr;
     });
@@ -22,53 +22,46 @@ function EventCard($$renderer, $$props) {
       return parts.join(" – ");
     });
     let eventType = derived(() => event.event_type || event.type || "");
-    $$renderer2.push(`<article class="event-card svelte-14fxf3u"><div class="event-media svelte-14fxf3u">`);
-    if (event.video) {
-      $$renderer2.push("<!--[0-->");
-      $$renderer2.push(`<div class="event-video svelte-14fxf3u">${html(event.video)}</div>`);
-    } else if (imageUrl()) {
-      $$renderer2.push("<!--[1-->");
-      $$renderer2.push(`<img${attr("src", imageUrl())}${attr("alt", event.title)} loading="lazy" draggable="false" class="svelte-14fxf3u"/>`);
-    } else {
-      $$renderer2.push("<!--[-1-->");
-    }
-    $$renderer2.push(`<!--]--> <div class="event-badges svelte-14fxf3u">`);
-    if (eventType()) {
-      $$renderer2.push("<!--[0-->");
-      $$renderer2.push(`<span class="badge badge-type svelte-14fxf3u">${escape_html(eventType())}</span>`);
-    } else {
-      $$renderer2.push("<!--[-1-->");
-    }
-    $$renderer2.push(`<!--]--> `);
+    $$renderer2.push(`<article class="event-row svelte-14fxf3u"><div class="event-status-col svelte-14fxf3u"><div${attr_class("status-line mono-label svelte-14fxf3u", void 0, { "on-view": happeningNow })}>`);
     if (happeningNow) {
       $$renderer2.push("<!--[0-->");
-      $$renderer2.push(`<span class="badge badge-happening svelte-14fxf3u">Happening Currently</span>`);
+      $$renderer2.push(`<span class="cat-marker" style="background-color: var(--cat-paintings);" aria-hidden="true"></span> <span>On View</span>`);
+    } else if (upcoming) {
+      $$renderer2.push("<!--[1-->");
+      $$renderer2.push(`<span>Upcoming</span>`);
     } else {
       $$renderer2.push("<!--[-1-->");
-      $$renderer2.push(`<span${attr_class("badge svelte-14fxf3u", void 0, { "badge-upcoming": upcoming, "badge-past": !upcoming })}>${escape_html(upcoming ? "Upcoming" : "Past")}</span>`);
-    }
-    $$renderer2.push(`<!--]--></div></div> <div class="event-info svelte-14fxf3u"><h3 class="event-title svelte-14fxf3u">${escape_html(event.title)}</h3> <div class="event-meta svelte-14fxf3u">`);
-    if (event.location) {
-      $$renderer2.push("<!--[0-->");
-      $$renderer2.push(`<span class="event-detail svelte-14fxf3u"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" class="svelte-14fxf3u"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"></path><circle cx="12" cy="10" r="3"></circle></svg> ${escape_html(event.location)}</span>`);
-    } else {
-      $$renderer2.push("<!--[-1-->");
+      $$renderer2.push(`<span>Past</span>`);
     }
     $$renderer2.push(`<!--]--> `);
+    if (eventType()) {
+      $$renderer2.push("<!--[0-->");
+      $$renderer2.push(`<span class="type-sep svelte-14fxf3u">· ${escape_html(eventType())}</span>`);
+    } else {
+      $$renderer2.push("<!--[-1-->");
+    }
+    $$renderer2.push(`<!--]--></div> `);
     if (formattedDate()()) {
       $$renderer2.push("<!--[0-->");
-      $$renderer2.push(`<span class="event-detail svelte-14fxf3u"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" class="svelte-14fxf3u"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg> ${escape_html(formattedDate()())}</span>`);
+      $$renderer2.push(`<div class="event-dates mono-label svelte-14fxf3u">${escape_html(formattedDate()())}</div>`);
     } else {
       $$renderer2.push("<!--[-1-->");
     }
     $$renderer2.push(`<!--]--> `);
     if (formattedTime()()) {
       $$renderer2.push("<!--[0-->");
-      $$renderer2.push(`<span class="event-detail svelte-14fxf3u"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" class="svelte-14fxf3u"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg> ${escape_html(formattedTime()())}</span>`);
+      $$renderer2.push(`<div class="event-time mono-label svelte-14fxf3u">${escape_html(formattedTime()())}</div>`);
     } else {
       $$renderer2.push("<!--[-1-->");
     }
-    $$renderer2.push(`<!--]--></div> `);
+    $$renderer2.push(`<!--]--></div> <div class="event-info svelte-14fxf3u"><h3 class="event-title svelte-14fxf3u">${escape_html(event.title)}</h3> `);
+    if (event.location) {
+      $$renderer2.push("<!--[0-->");
+      $$renderer2.push(`<p class="event-location mono-label svelte-14fxf3u">${escape_html(event.location)}</p>`);
+    } else {
+      $$renderer2.push("<!--[-1-->");
+    }
+    $$renderer2.push(`<!--]--> `);
     if (event.info) {
       $$renderer2.push("<!--[0-->");
       $$renderer2.push(`<p class="event-text svelte-14fxf3u">${escape_html(event.info)}</p>`);
@@ -78,11 +71,28 @@ function EventCard($$renderer, $$props) {
     $$renderer2.push(`<!--]--> `);
     if (event.link) {
       $$renderer2.push("<!--[0-->");
-      $$renderer2.push(`<a${attr("href", event.link)} target="_blank" rel="noopener" class="event-btn svelte-14fxf3u">${escape_html(event.link_text || "Learn More")}</a>`);
+      $$renderer2.push(`<a${attr("href", event.link)} target="_blank" rel="noopener" class="event-link mono-label svelte-14fxf3u">${escape_html(event.link_text || "Exhibition Details")} →</a>`);
     } else {
       $$renderer2.push("<!--[-1-->");
     }
-    $$renderer2.push(`<!--]--></div></article>`);
+    $$renderer2.push(`<!--]--></div> `);
+    if (event.video || imageUrl()) {
+      $$renderer2.push("<!--[0-->");
+      $$renderer2.push(`<div class="event-media svelte-14fxf3u">`);
+      if (event.video) {
+        $$renderer2.push("<!--[0-->");
+        $$renderer2.push(`<div class="event-video svelte-14fxf3u">${html(event.video)}</div>`);
+      } else if (imageUrl()) {
+        $$renderer2.push("<!--[1-->");
+        $$renderer2.push(`<img${attr("src", imageUrl())}${attr("alt", event.title)} loading="lazy" draggable="false" class="svelte-14fxf3u"/>`);
+      } else {
+        $$renderer2.push("<!--[-1-->");
+      }
+      $$renderer2.push(`<!--]--></div>`);
+    } else {
+      $$renderer2.push("<!--[-1-->");
+    }
+    $$renderer2.push(`<!--]--></article>`);
   });
 }
 function _page($$renderer, $$props) {
@@ -130,14 +140,14 @@ function _page($$renderer, $$props) {
       title: `${stringify(data.pageTitles.calendar)} — ${stringify(data.siteName)}`,
       description: "Upcoming and past exhibitions, open studios, and events by Ellen Holleman, visual artist."
     });
-    $$renderer2.push(`<!----> <div class="container"><section class="calendar-section svelte-13luymz"><h1 class="page-title svelte-13luymz">${escape_html(data.pageTitles.calendar)}</h1> <p class="page-subtitle svelte-13luymz">Upcoming shows and past exhibitions</p> <div class="filter-pills svelte-13luymz"><button${attr_class("filter-pill svelte-13luymz", void 0, { "active": activeFilter === "all" })}>All Events (${escape_html(sortedEvents().length)})</button> `);
+    $$renderer2.push(`<!----> <div class="container"><section class="calendar-section svelte-13luymz"><div class="calendar-header svelte-13luymz"><h1 class="page-title svelte-13luymz">${escape_html(data.pageTitles.calendar)}</h1> <p class="page-subtitle svelte-13luymz">Current, upcoming, and past exhibitions</p></div> <div class="filter-pills svelte-13luymz"><button${attr_class("m3-chip", void 0, { "active": activeFilter === "all" })}>All Events <span class="chip-count svelte-13luymz">${escape_html(sortedEvents().length)}</span></button> `);
     if (happeningCount() > 0) {
       $$renderer2.push("<!--[0-->");
-      $$renderer2.push(`<button${attr_class("filter-pill happening svelte-13luymz", void 0, { "active": activeFilter === "happening" })}>Happening Currently (${escape_html(happeningCount())})</button>`);
+      $$renderer2.push(`<button${attr_class("m3-chip happening", void 0, { "active": activeFilter === "happening" })}><span class="cat-marker" style="background-color: var(--cat-paintings);" aria-hidden="true"></span> On View <span class="chip-count svelte-13luymz">${escape_html(happeningCount())}</span></button>`);
     } else {
       $$renderer2.push("<!--[-1-->");
     }
-    $$renderer2.push(`<!--]--> <button${attr_class("filter-pill svelte-13luymz", void 0, { "active": activeFilter === "upcoming" })}>Upcoming (${escape_html(upcomingCount())})</button> <button${attr_class("filter-pill svelte-13luymz", void 0, { "active": activeFilter === "past" })}>Past (${escape_html(pastCount())})</button></div> `);
+    $$renderer2.push(`<!--]--> <button${attr_class("m3-chip", void 0, { "active": activeFilter === "upcoming" })}>Upcoming <span class="chip-count svelte-13luymz">${escape_html(upcomingCount())}</span></button> <button${attr_class("m3-chip", void 0, { "active": activeFilter === "past" })}>Past <span class="chip-count svelte-13luymz">${escape_html(pastCount())}</span></button></div> `);
     if (filteredEvents().length > 0) {
       $$renderer2.push("<!--[0-->");
       $$renderer2.push(`<div class="events-list svelte-13luymz"><!--[-->`);
@@ -153,7 +163,7 @@ function _page($$renderer, $$props) {
       $$renderer2.push(`<!--]--></div>`);
     } else {
       $$renderer2.push("<!--[-1-->");
-      $$renderer2.push(`<p class="empty-state svelte-13luymz">No events to show. Check back soon!</p>`);
+      $$renderer2.push(`<p class="empty-state svelte-13luymz">No events to show. Check back soon.</p>`);
     }
     $$renderer2.push(`<!--]--></section></div>`);
   });

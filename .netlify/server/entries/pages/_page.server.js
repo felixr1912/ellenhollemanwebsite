@@ -1,8 +1,10 @@
-import { d as getHomepageSettings, g as getArtworks } from "../../chunks/directus.js";
+import { d as getHomepageSettings, g as getArtworks, e as getEvents, f as getNewsItems } from "../../chunks/directus.js";
 async function load() {
-  const [homepageSettings, allArtworks] = await Promise.all([
+  const [homepageSettings, allArtworks, events, newsItems] = await Promise.all([
     getHomepageSettings(),
-    getArtworks()
+    getArtworks(),
+    getEvents(),
+    getNewsItems()
   ]);
   let carouselFileIds = [];
   if (homepageSettings?.carousel_artworks?.length > 0) {
@@ -14,15 +16,35 @@ async function load() {
   if (carouselFileIds.length === 0) {
     carouselArtworks = allArtworks.slice(0, 8);
   }
-  const exploreImages = {
-    portfolio: homepageSettings?.explore_portfolio_image?.id || null,
-    archive: homepageSettings?.explore_archive_image?.id || null,
-    about: homepageSettings?.explore_about_image?.id || null
-  };
+  const rawFeatured = Array.isArray(homepageSettings?.featured_artwork) ? homepageSettings.featured_artwork[0] : homepageSettings?.featured_artwork;
+  const featuredKey = typeof rawFeatured === "object" && rawFeatured !== null ? rawFeatured.artworks_id?.id ?? rawFeatured.artworks_id ?? rawFeatured.id ?? rawFeatured.slug : rawFeatured;
+  const normalizedKey = featuredKey != null ? String(featuredKey).trim().toLowerCase() : null;
+  const featuredArtwork = (normalizedKey ? allArtworks.find(
+    (a) => String(a.id).toLowerCase() === normalizedKey || a.slug?.toLowerCase() === normalizedKey || a.title?.trim().toLowerCase() === normalizedKey
+  ) : null) || allArtworks.find((a) => a.featured === true && a.images?.length > 0) || allArtworks.find((a) => a.availability === "available" && a.images?.length > 0) || allArtworks.find((a) => a.images?.length > 0) || allArtworks[0] || null;
+  const today = /* @__PURE__ */ new Date();
+  today.setHours(0, 0, 0, 0);
+  const happening = events.find((e) => {
+    if (!e.date) return false;
+    const start = new Date(e.date);
+    start.setHours(0, 0, 0, 0);
+    const end = e.end_date ? new Date(e.end_date) : new Date(e.date);
+    end.setHours(23, 59, 59, 999);
+    return today >= start && today <= end;
+  });
+  const upcoming = [...events].filter((e) => e.date && new Date(e.date) > today).sort((a, b) => new Date(a.date) - new Date(b.date))[0];
+  const featuredEvent = happening || upcoming || events[0] || null;
+  const featuredEventStatus = happening ? "On View Now" : upcoming ? "Next Exhibition" : "Recent Exhibition";
+  const latestNews = newsItems?.[0] || null;
+  const availableCount = allArtworks.filter((a) => a.availability === "available").length;
   return {
     carouselFileIds,
     carouselArtworks,
-    exploreImages
+    featuredArtwork,
+    featuredEvent,
+    featuredEventStatus,
+    latestNews,
+    availableCount
   };
 }
 export {

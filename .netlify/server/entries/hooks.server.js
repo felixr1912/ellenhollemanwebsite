@@ -4,7 +4,7 @@ async function handle({ event, resolve }) {
   response.headers.delete("Content-Security-Policy");
   response.headers.set(
     "Content-Security-Policy",
-    "frame-ancestors 'self' https://directus-production-fa1a.up.railway.app; default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' https://directus-production-fa1a.up.railway.app data: blob:; font-src 'self' data:; connect-src 'self' https://directus-production-fa1a.up.railway.app https://ellen-holleman-visual-artist.email-provider.eu; media-src 'self' https://directus-production-fa1a.up.railway.app; object-src 'none'"
+    "frame-ancestors 'self' https://directus-production-fa1a.up.railway.app; default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' https://directus-production-fa1a.up.railway.app data: blob:; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' https://directus-production-fa1a.up.railway.app https://ellen-holleman-visual-artist.email-provider.eu; media-src 'self' https://directus-production-fa1a.up.railway.app; object-src 'none'"
   );
   return response;
 }

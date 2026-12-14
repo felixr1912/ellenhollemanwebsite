@@ -1,10 +1,16 @@
 import { getSiteSettings } from "$lib/directus";
 
+const SOCIAL_LINKS = {
+  social_instagram: "https://www.instagram.com/ELLEN_HOLLEMAN/",
+  social_facebook: "https://www.facebook.com/p/Ellen-Holleman-61597109009122/",
+  social_linkedin: "https://nl.linkedin.com/in/ellen-holleman-429599a",
+};
+
 export async function load() {
   const siteSettings = await getSiteSettings();
 
   return {
-    siteSettings: siteSettings || {},
+    siteSettings: { ...(siteSettings || {}), ...SOCIAL_LINKS },
     siteName: siteSettings?.site_title || "Ellen Holleman",
     pageTitles: {
       home: siteSettings?.page_title_home || "Visual Artist",

@@ -41,9 +41,8 @@ import { PUBLIC_DIRECTUS_URL } from "$env/static/public";
  *    - id
  *    - carousel_artworks: many-to-many relation with directus_files (direct file links for carousel)
  *      → links to artworks collection, controls which artworks appear in the hero carousel
- *    - explore_portfolio_image: single file (many-to-one to directus_files)
- *    - explore_archive_image: single file (many-to-one to directus_files)
- *    - explore_about_image: single file (many-to-one to directus_files)
+ *    - featured_artwork: many-to-one relation to artworks (or artwork id/slug/title string)
+ *      → selects the single Featured Work showcased on the homepage
  *
  * 8. "news_items" (collection)
  *    - id, status, title, slug, body (WYSIWYG), excerpt (text, optional)
@@ -333,7 +332,7 @@ export async function getNewsItem(slug) {
   }, null);
 }
 
-// Fetch homepage settings singleton (carousel artworks + explore images)
+// Fetch homepage settings singleton (carousel artworks + featured_artwork)
 export async function getHomepageSettings() {
   return safe(async () => {
     return directus.request(
@@ -346,9 +345,6 @@ export async function getHomepageSettings() {
               { directus_files_id: ["id", "title", "width", "height"] },
             ],
           },
-          { explore_portfolio_image: ["id", "title"] },
-          { explore_archive_image: ["id", "title"] },
-          { explore_about_image: ["id", "title"] },
         ],
       }),
     );

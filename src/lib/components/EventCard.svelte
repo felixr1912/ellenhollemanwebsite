@@ -1,5 +1,6 @@
 <script>
 	import { assetUrl } from '$lib/directus';
+	import { reveal } from '$lib/actions/reveal';
 
 	/**
 	 * @type {{ event: object, upcoming?: boolean, happeningNow?: boolean }}
@@ -12,11 +13,11 @@
 
 	let formattedDate = $derived(() => {
 		if (!event.date) return '';
-		const opts = { month: 'long', day: 'numeric', year: 'numeric' };
-		const startStr = new Date(event.date).toLocaleDateString('en-US', opts);
+		const opts = { month: 'short', day: 'numeric', year: 'numeric' };
+		const startStr = new Date(event.date).toLocaleDateString('en-US', opts).toUpperCase();
 		if (event.end_date && event.end_date !== event.date) {
-			const endStr = new Date(event.end_date).toLocaleDateString('en-US', opts);
-			return `${startStr} – ${endStr}`;
+			const endStr = new Date(event.end_date).toLocaleDateString('en-US', opts).toUpperCase();
+			return `${startStr} — ${endStr}`;
 		}
 		return startStr;
 	});
@@ -31,103 +32,156 @@
 	let eventType = $derived(event.event_type || event.type || '');
 </script>
 
-<article class="event-card">
-	<div class="event-media">
-		{#if event.video}
-			<div class="event-video">
-				{@html event.video}
-			</div>
-		{:else if imageUrl}
-			<img src={imageUrl} alt={event.title} loading="lazy" draggable="false" />
-		{/if}
-
-		<!-- Badges -->
-		<div class="event-badges">
-			{#if eventType}
-				<span class="badge badge-type">{eventType}</span>
-			{/if}
+<article class="event-row" use:reveal>
+	<div class="event-status-col">
+		<div class="status-line mono-label" class:on-view={happeningNow}>
 			{#if happeningNow}
-				<span class="badge badge-happening">Happening Currently</span>
+				<span class="cat-marker" style="background-color: var(--cat-paintings);" aria-hidden="true"></span>
+				<span>On View</span>
+			{:else if upcoming}
+				<span>Upcoming</span>
 			{:else}
-				<span class="badge" class:badge-upcoming={upcoming} class:badge-past={!upcoming}>
-					{upcoming ? 'Upcoming' : 'Past'}
-				</span>
+				<span>Past</span>
+			{/if}
+			{#if eventType}
+				<span class="type-sep">· {eventType}</span>
 			{/if}
 		</div>
+		{#if formattedDate()}
+			<div class="event-dates mono-label">{formattedDate()}</div>
+		{/if}
+		{#if formattedTime()}
+			<div class="event-time mono-label">{formattedTime()}</div>
+		{/if}
 	</div>
 
 	<div class="event-info">
 		<h3 class="event-title">{event.title}</h3>
 
-		<div class="event-meta">
-			{#if event.location}
-				<span class="event-detail">
-					<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
-					{event.location}
-				</span>
-			{/if}
-
-			{#if formattedDate()}
-				<span class="event-detail">
-					<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-					{formattedDate()}
-				</span>
-			{/if}
-
-			{#if formattedTime()}
-				<span class="event-detail">
-					<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-					{formattedTime()}
-				</span>
-			{/if}
-		</div>
+		{#if event.location}
+			<p class="event-location mono-label">{event.location}</p>
+		{/if}
 
 		{#if event.info}
 			<p class="event-text">{event.info}</p>
 		{/if}
 
 		{#if event.link}
-			<a href={event.link} target="_blank" rel="noopener" class="event-btn">
-				{event.link_text || 'Learn More'}
+			<a href={event.link} target="_blank" rel="noopener" class="event-link mono-label">
+				{event.link_text || 'Exhibition Details'} →
 			</a>
 		{/if}
 	</div>
+
+	{#if event.video || imageUrl}
+		<div class="event-media">
+			{#if event.video}
+				<div class="event-video">
+					{@html event.video}
+				</div>
+			{:else if imageUrl}
+				<img src={imageUrl} alt={event.title} loading="lazy" draggable="false" />
+			{/if}
+		</div>
+	{/if}
 </article>
 
 <style>
-	.event-card {
+	.event-row {
 		display: grid;
-		grid-template-columns: 340px 1fr;
+		grid-template-columns: 220px 1fr 240px;
 		gap: var(--space-2xl);
 		padding: var(--space-2xl) 0;
-		border-bottom: 1px solid var(--color-border-light);
-		align-items: center;
+		border-bottom: 1px solid var(--md-outline-variant);
+		align-items: start;
 	}
 
-	.event-card:last-child {
-		border-bottom: none;
+	.event-status-col {
+		display: flex;
+		flex-direction: column;
+		gap: 0.4rem;
+	}
+
+	.status-line {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.45rem;
+		font-size: 0.7rem;
+		color: var(--md-outline);
+	}
+
+	.status-line.on-view {
+		color: var(--md-on-surface);
+	}
+
+	.type-sep {
+		color: var(--md-outline);
+	}
+
+	.event-dates {
+		font-size: 0.74rem;
+		color: var(--md-on-surface-variant);
+		line-height: 1.45;
+	}
+
+	.event-time {
+		font-size: 0.68rem;
+		color: var(--md-outline);
+	}
+
+	.event-info {
+		display: flex;
+		flex-direction: column;
+		gap: 0.45rem;
+	}
+
+	.event-title {
+		font-family: var(--font-display);
+		font-size: var(--step-2);
+		font-weight: 400;
+		line-height: 1.2;
+		color: var(--md-on-surface);
+	}
+
+	.event-location {
+		font-size: 0.72rem;
+		color: var(--md-outline);
+	}
+
+	.event-text {
+		font-size: var(--step--1);
+		color: var(--md-on-surface-variant);
+		line-height: 1.7;
+		margin-top: var(--space-xs);
+		max-width: 60ch;
+	}
+
+	.event-link {
+		display: inline-block;
+		width: fit-content;
+		margin-top: var(--space-sm);
+		padding: 0.2rem 0;
+		font-size: 0.72rem;
+		color: var(--md-on-surface);
+		border-bottom: 1px solid var(--md-on-surface);
+		transition: opacity var(--dur-fast) var(--ease-gallery);
+	}
+
+	.event-link:hover {
+		opacity: 0.7;
 	}
 
 	.event-media {
-		position: relative;
-		border-radius: var(--radius-lg);
+		border-radius: 0;
 		overflow: hidden;
-		aspect-ratio: 3 / 2;
-		/* background: linear-gradient(
-			135deg,
-			var(--color-surface, var(--color-border-light)) 0%,
-			var(--color-border-light) 50%,
-			var(--color-surface, var(--color-border-light)) 100%
-		); */
-		background: #fff;
-		border: 2px solid var(--color-border-light);
+		aspect-ratio: 4 / 3;
+		background: var(--md-surface-container-low);
 	}
 
 	.event-media img {
 		width: 100%;
 		height: 100%;
-		object-fit: contain;
-		padding: var(--space-sm);
+		object-fit: cover;
 	}
 
 	.event-video {
@@ -141,106 +195,14 @@
 		border: none;
 	}
 
-	.event-badges {
-		position: absolute;
-		top: var(--space-sm);
-		left: var(--space-sm);
-		display: flex;
-		gap: var(--space-xs);
-		flex-wrap: wrap;
-	}
-
-	.badge {
-		padding: 0.2rem 0.6rem;
-		border-radius: 100px;
-		font-size: 0.7rem;
-		font-weight: 500;
-		letter-spacing: 0.02em;
-		text-transform: lowercase;
-	}
-
-	.badge-type {
-		background: rgba(30, 30, 30, 0.85);
-		color: white;
-	}
-
-	.badge-upcoming {
-		background: #7b61a5;
-		color: white;
-	}
-
-	.badge-happening {
-		background: #e67e22;
-		color: white;
-	}
-
-	.badge-past {
-		background: rgba(100, 100, 100, 0.75);
-		color: white;
-	}
-
-	.event-info {
-		display: flex;
-		flex-direction: column;
-		gap: var(--space-sm);
-		padding-top: var(--space-sm);
-	}
-
-	.event-title {
-		font-size: var(--step-2);
-		font-weight: 500;
-		line-height: 1.3;
-	}
-
-	.event-meta {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: var(--space-sm) var(--space-lg);
-	}
-
-	.event-detail {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.35em;
-		font-size: var(--step--1);
-		color: var(--color-text-secondary);
-		white-space: nowrap;
-	}
-
-	.event-detail svg {
-		flex-shrink: 0;
-	}
-
-	.event-text {
-		font-size: var(--step--1);
-		color: var(--color-text-secondary);
-		line-height: 1.6;
-		margin-top: var(--space-xs);
-	}
-
-	.event-btn {
-		display: inline-block;
-		margin-top: var(--space-sm);
-		padding: 0.6rem 1.5rem;
-		font-size: 0.875rem;
-		font-weight: 500;
-		color: var(--color-bg);
-		background: var(--color-text);
-		border-radius: var(--radius-md);
-		transition: all var(--transition-fast);
-		width: fit-content;
-	}
-
-	.event-btn:hover {
-		opacity: 0.85;
-	}
-
-	@media (max-width: 768px) {
-		.event-card {
+	@media (max-width: 900px) {
+		.event-row {
 			grid-template-columns: 1fr;
-			gap: var(--space-lg);
-			padding: var(--space-xl) 0;
+			gap: var(--space-md);
+		}
+
+		.event-media {
+			max-width: 360px;
 		}
 	}
 </style>

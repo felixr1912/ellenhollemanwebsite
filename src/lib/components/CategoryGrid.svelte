@@ -1,15 +1,31 @@
 <script>
 	import { assetUrl } from '$lib/directus';
+	import { reveal } from '$lib/actions/reveal';
 
 	/**
 	 * @type {{ categories: Array<{ slug: string, title: string, image: string | null }>, basePath?: string }}
 	 */
 	let { categories = [], basePath = '/portfolio' } = $props();
+
+	const markerVars = {
+		'paintings': 'var(--cat-paintings)',
+		'mixed-media': 'var(--cat-mixed-media)',
+		'portraits': 'var(--cat-portraits)',
+		'murals': 'var(--cat-murals)',
+		'cultural-productions': 'var(--cat-cultural-productions)',
+		'urban-activism': 'var(--cat-urban-activism)',
+		'spatial-design': 'var(--cat-spatial-design)',
+		'specials': 'var(--cat-specials)'
+	};
 </script>
 
 <div class="category-grid">
-	{#each categories as cat}
-		<a href="{basePath}/{cat.slug}" class="category-card">
+	{#each categories as cat, i (cat.slug)}
+		<a
+			href="{basePath}/{cat.slug}"
+			class="category-card"
+			use:reveal={{ delay: i * 60 }}
+		>
 			<div class="category-image">
 				{#if cat.image}
 					<img
@@ -19,9 +35,13 @@
 						draggable="false"
 					/>
 				{/if}
-				<div class="category-overlay">
+			</div>
+			<div class="category-caption">
+				<span class="cat-title-wrap">
+					<span class="cat-marker" style="background-color: {markerVars[cat.slug] || 'var(--md-outline)'};" aria-hidden="true"></span>
 					<h3>{cat.title}</h3>
-				</div>
+				</span>
+				<span class="mono-label cat-arrow" aria-hidden="true">→</span>
 			</div>
 		</a>
 	{/each}
@@ -39,54 +59,71 @@
 	.category-card {
 		display: block;
 		text-decoration: none;
-		border-radius: var(--radius-xl);
-		overflow: hidden;
-		transition: transform var(--transition-base);
+		color: inherit;
 	}
 
 	.category-card:hover {
 		opacity: 1;
-		transform: translateY(-6px);
 	}
 
 	.category-image {
 		position: relative;
 		aspect-ratio: 1;
-		background: var(--color-border-light);
+		border-radius: 0;
+		overflow: hidden;
+		background: var(--md-surface-container-low);
+		box-shadow: 0 12px 28px rgba(0, 0, 0, 0.06);
 	}
 
 	.category-image img {
 		width: 100%;
 		height: 100%;
 		object-fit: cover;
-		transition: transform var(--transition-slow);
+		transition: transform var(--dur-slow) var(--ease-gallery);
 	}
 
 	.category-card:hover .category-image img {
-		transform: scale(1.05);
+		transform: scale(1.025);
 	}
 
-	.category-overlay {
-		position: absolute;
-		inset: 0;
-		background: linear-gradient(to top, rgba(0, 0, 0, 0.5), transparent 50%);
+	.category-caption {
 		display: flex;
-		align-items: flex-end;
-		justify-content: center;
-		padding: var(--space-xl);
-		transition: background var(--transition-base);
+		align-items: baseline;
+		justify-content: space-between;
+		padding-top: 0.8rem;
+		padding-bottom: 0.45rem;
+		border-bottom: 1px solid var(--md-outline-variant);
+		transition: border-color var(--dur-fast) var(--ease-gallery);
 	}
 
-	.category-card:hover .category-overlay {
-		background: linear-gradient(to top, rgba(0, 0, 0, 0.65), transparent 60%);
+	.category-card:hover .category-caption {
+		border-bottom-color: var(--md-on-surface);
 	}
 
-	.category-overlay h3 {
-		color: white;
-		font-size: var(--step-2);
-		font-weight: 500;
-		text-align: center;
-		letter-spacing: 0.02em;
+	.cat-title-wrap {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.5rem;
+	}
+
+	.category-caption h3 {
+		font-family: var(--font-display);
+		font-size: var(--step-1);
+		font-weight: 400;
+		margin: 0;
+		color: var(--md-on-surface);
+	}
+
+	.cat-arrow {
+		color: var(--md-outline);
+		transition:
+			transform var(--dur-fast) var(--ease-gallery),
+			color var(--dur-fast) var(--ease-gallery);
+	}
+
+	.category-card:hover .cat-arrow {
+		transform: translateX(3px);
+		color: var(--md-on-surface);
 	}
 
 	@media (max-width: 600px) {
@@ -95,8 +132,7 @@
 		}
 
 		.category-image {
-			aspect-ratio: 3 / 1;
-			border-radius: var(--radius-xl);
+			aspect-ratio: 4 / 3;
 		}
 	}
 </style>

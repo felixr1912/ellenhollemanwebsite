@@ -1,4 +1,4 @@
-import { h as head, s as stringify, e as escape_html, b as attr, d as derived } from "../../../chunks/index.js";
+import { h as head, s as stringify, d as escape_html, c as attr, f as derived } from "../../../chunks/index.js";
 import { C as Carousel } from "../../../chunks/Carousel.js";
 import { S as SEO, h as html } from "../../../chunks/SEO.js";
 import { c as assetUrl } from "../../../chunks/directus.js";
@@ -34,7 +34,7 @@ function _page($$renderer, $$props) {
         ].filter(Boolean)
       }
     });
-    $$renderer2.push(`<!----> <div class="container"><section class="about-section svelte-cwls5q"><h1 class="page-title svelte-cwls5q"><em class="svelte-cwls5q">${escape_html(data.pageTitles.about)}</em></h1> <p class="page-subtitle svelte-cwls5q">${escape_html(data.about?.title || "Visual artist based in the Netherlands")}</p> `);
+    $$renderer2.push(`<!----> <div class="container"><section class="about-section svelte-cwls5q"><div class="about-header svelte-cwls5q"><h1 class="page-title svelte-cwls5q">${escape_html(data.pageTitles.about)}</h1> <p class="page-subtitle mono-label svelte-cwls5q">${escape_html(data.about?.title || "Visual artist based in Zaltbommel, Netherlands")}</p></div> `);
     if (aboutImages().length > 1) {
       $$renderer2.push("<!--[0-->");
       $$renderer2.push(`<div class="about-hero-image svelte-cwls5q">`);
@@ -46,7 +46,7 @@ function _page($$renderer, $$props) {
     } else {
       $$renderer2.push("<!--[-1-->");
     }
-    $$renderer2.push(`<!--]--> <div class="about-columns svelte-cwls5q"><div class="about-col svelte-cwls5q"><h2 class="svelte-cwls5q">My story</h2> `);
+    $$renderer2.push(`<!--]--> <div class="about-columns svelte-cwls5q"><div class="about-col story-col svelte-cwls5q"><h2 class="svelte-cwls5q">Biography</h2> `);
     if (data.about?.body) {
       $$renderer2.push("<!--[0-->");
       $$renderer2.push(`<div class="prose">${html(data.about.body)}</div>`);
@@ -54,18 +54,18 @@ function _page($$renderer, $$props) {
       $$renderer2.push("<!--[-1-->");
       $$renderer2.push(`<p class="placeholder-text svelte-cwls5q">Ellen Holleman is a contemporary visual artist whose work explores the intersection of color, form, and emotion. Based in the Netherlands, she has been creating compelling visual narratives for over a decade.</p>`);
     }
-    $$renderer2.push(`<!--]--></div> <div class="about-col svelte-cwls5q"><h2 class="svelte-cwls5q">Artist Statement</h2> `);
+    $$renderer2.push(`<!--]--></div> <div class="about-col statement-col svelte-cwls5q"><h2 class="svelte-cwls5q">Artist Statement</h2> `);
     if (data.about?.artist_statement) {
       $$renderer2.push("<!--[0-->");
-      $$renderer2.push(`<div class="prose">${html(data.about.artist_statement)}</div>`);
+      $$renderer2.push(`<div class="prose statement-prose svelte-cwls5q">${html(data.about.artist_statement)}</div>`);
     } else {
       $$renderer2.push("<!--[-1-->");
-      $$renderer2.push(`<p class="placeholder-text svelte-cwls5q">"Art is a conversation between the conscious and unconscious mind. Each painting is an attempt to capture fleeting moments of clarity and translate them into visual language."</p>`);
+      $$renderer2.push(`<p class="placeholder-text statement-text svelte-cwls5q">"Art is a conversation between the conscious and unconscious mind. Each painting is an attempt to capture fleeting moments of clarity and translate them into visual language."</p>`);
     }
     $$renderer2.push(`<!--]--></div></div> `);
     if (cvUrl()) {
       $$renderer2.push("<!--[0-->");
-      $$renderer2.push(`<div class="cv-section svelte-cwls5q"><a${attr("href", cvUrl())} target="_blank" rel="noopener" class="cv-link svelte-cwls5q"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg> Download CV</a></div>`);
+      $$renderer2.push(`<div class="cv-section svelte-cwls5q"><a${attr("href", cvUrl())} target="_blank" rel="noopener" class="btn btn-outline svelte-cwls5q">Download Curriculum Vitae</a></div>`);
     } else {
       $$renderer2.push("<!--[-1-->");
     }

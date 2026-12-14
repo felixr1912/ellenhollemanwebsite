@@ -1,76 +1,62 @@
-import { b as attr, s as stringify, f as attr_style, e as escape_html, d as derived } from "./index.js";
+import { c as attr, s as stringify, b as attr_style, d as escape_html, f as derived } from "./index.js";
 import { c as assetUrl } from "./directus.js";
 function ArtworkCard($$renderer, $$props) {
   $$renderer.component(($$renderer2) => {
     let { artwork, showPrice = false } = $$props;
     let firstImage = derived(() => artwork.images?.[0]?.directus_files_id);
     let imageUrl = derived(() => firstImage() ? assetUrl(firstImage(), { width: "600", quality: "80", format: "webp" }) : "");
-    const categoryColors = {
-      "paintings": "#c4724a",
-      "mixed-media": "#4a9c8c",
-      "portraits": "#7b61a5",
-      "murals": "#c44a6e"
+    const markerVars = {
+      "paintings": "var(--cat-paintings)",
+      "mixed-media": "var(--cat-mixed-media)",
+      "portraits": "var(--cat-portraits)",
+      "murals": "var(--cat-murals)"
     };
     let categoryLabel = derived(() => artwork.category ? artwork.category.replace(/-/g, " ").replace(/\b\w/g, (l) => l.toUpperCase()) : "");
-    let badgeColor = derived(() => categoryColors[artwork.category] || "#666");
+    let markerColor = derived(() => markerVars[artwork.category] || "var(--md-outline)");
     let isAvailable = derived(() => artwork.availability === "available");
-    let isSold = derived(() => artwork.availability === "sold");
-    let isPrivateCollection = derived(() => artwork.availability === "private_collection");
-    let metaLine = derived(() => () => {
-      const parts = [];
-      if (artwork.year) parts.push(artwork.year);
-      if (artwork.materials) parts.push(artwork.materials);
-      return parts.join(" • ");
-    });
-    $$renderer2.push(`<a${attr("href", `/portfolio/${stringify(artwork.category)}/${stringify(artwork.slug)}`)} class="artwork-card svelte-p97lhu"><div class="artwork-image-wrap svelte-p97lhu">`);
+    let safeSlug = derived(() => (artwork.slug || String(artwork.id || "item")).replace(/[^a-zA-Z0-9_-]/g, "-"));
+    $$renderer2.push(`<a${attr("href", `/portfolio/${stringify(artwork.category)}/${stringify(artwork.slug)}`)} class="artwork-card svelte-p97lhu"><div class="artwork-image-wrap svelte-p97lhu"${attr_style(`view-transition-name: artwork-${stringify(safeSlug())};`)}>`);
     if (imageUrl()) {
       $$renderer2.push("<!--[0-->");
       $$renderer2.push(`<img${attr("src", imageUrl())}${attr("alt", artwork.title)} loading="lazy" draggable="false" class="svelte-p97lhu"/>`);
     } else {
       $$renderer2.push("<!--[-1-->");
     }
-    $$renderer2.push(`<!--]--> `);
-    if (categoryLabel()) {
+    $$renderer2.push(`<!--]--></div> <div class="wall-label svelte-p97lhu"><div class="label-top svelte-p97lhu"><h3 class="label-title svelte-p97lhu">${escape_html(artwork.title)}</h3> `);
+    if (showPrice && artwork.price) {
       $$renderer2.push("<!--[0-->");
-      $$renderer2.push(`<span class="category-badge svelte-p97lhu"${attr_style(`background-color: ${stringify(badgeColor())}`)}>${escape_html(categoryLabel())}</span>`);
+      $$renderer2.push(`<span class="label-price mono-label svelte-p97lhu">€${escape_html(artwork.price.toLocaleString())}</span>`);
+    } else if (isAvailable()) {
+      $$renderer2.push("<!--[1-->");
+      $$renderer2.push(`<span class="available-square svelte-p97lhu" title="Available" aria-label="Available"></span>`);
     } else {
       $$renderer2.push("<!--[-1-->");
     }
-    $$renderer2.push(`<!--]--> <div class="artwork-overlay svelte-p97lhu"><div class="overlay-content svelte-p97lhu"><div class="overlay-info svelte-p97lhu"><h3 class="overlay-title svelte-p97lhu">${escape_html(artwork.title)}</h3> `);
-    if (metaLine()()) {
+    $$renderer2.push(`<!--]--></div> <div class="label-specs mono-label svelte-p97lhu">`);
+    if (categoryLabel()) {
       $$renderer2.push("<!--[0-->");
-      $$renderer2.push(`<p class="overlay-meta svelte-p97lhu">${escape_html(metaLine()())}</p>`);
+      $$renderer2.push(`<span class="spec-cat svelte-p97lhu"><span class="cat-marker"${attr_style(`background-color: ${stringify(markerColor())};`)} aria-hidden="true"></span> ${escape_html(categoryLabel())}</span>`);
     } else {
       $$renderer2.push("<!--[-1-->");
     }
     $$renderer2.push(`<!--]--> `);
     if (artwork.dimensions) {
       $$renderer2.push("<!--[0-->");
-      $$renderer2.push(`<p class="overlay-dimensions svelte-p97lhu">${escape_html(artwork.dimensions)}</p>`);
-    } else {
-      $$renderer2.push("<!--[-1-->");
-    }
-    $$renderer2.push(`<!--]--></div> <div class="overlay-bottom svelte-p97lhu">`);
-    if (artwork.price) {
-      $$renderer2.push("<!--[0-->");
-      $$renderer2.push(`<span class="overlay-price svelte-p97lhu">€${escape_html(artwork.price.toLocaleString())}</span>`);
+      $$renderer2.push(`<span>· ${escape_html(artwork.dimensions)}</span>`);
+    } else if (artwork.year) {
+      $$renderer2.push("<!--[1-->");
+      $$renderer2.push(`<span>· ${escape_html(artwork.year)}</span>`);
     } else {
       $$renderer2.push("<!--[-1-->");
     }
     $$renderer2.push(`<!--]--> `);
-    if (isAvailable()) {
+    if (showPrice && artwork.materials) {
       $$renderer2.push("<!--[0-->");
-      $$renderer2.push(`<span class="availability-badge available svelte-p97lhu">Available</span>`);
-    } else if (isSold()) {
-      $$renderer2.push("<!--[1-->");
-      $$renderer2.push(`<span class="availability-badge sold svelte-p97lhu">Sold</span>`);
-    } else if (isPrivateCollection()) {
-      $$renderer2.push("<!--[2-->");
-      $$renderer2.push(`<span class="availability-badge private svelte-p97lhu">Private Collection</span>`);
+      $$renderer2.push(`<span class="spec-materials svelte-p97lhu">· ${escape_html(artwork.materials)}</span>`);
     } else {
       $$renderer2.push("<!--[-1-->");
     }
-    $$renderer2.push(`<!--]--></div></div></div></div></a>`);
+    $$renderer2.push(`<!--]--></div></div></a>`);
   });
 }
 export {

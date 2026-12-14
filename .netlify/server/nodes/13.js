@@ -1,10 +1,10 @@
-import * as server from '../entries/pages/portfolio/_category_/_slug_/_page.server.js';
+import * as server from '../entries/pages/portfolio/_page.server.js';
 
 export const index = 13;
 let component_cache;
-export const component = async () => component_cache ??= (await import('../entries/pages/portfolio/_category_/_slug_/_page.svelte.js')).default;
+export const component = async () => component_cache ??= (await import('../entries/pages/portfolio/_page.svelte.js')).default;
 export { server };
-export const server_id = "src/routes/portfolio/[category]/[slug]/+page.server.js";
-export const imports = ["_app/immutable/nodes/13.CIDdIesb.js","_app/immutable/chunks/CPXQzNQR.js","_app/immutable/chunks/BNetmxHJ.js","_app/immutable/chunks/e8rXfZKK.js","_app/immutable/chunks/CCHTGLCl.js","_app/immutable/chunks/B3HySF22.js","_app/immutable/chunks/CAw-s-U9.js","_app/immutable/chunks/CVqSAaUm.js","_app/immutable/chunks/DU0QnG4q.js","_app/immutable/chunks/B66ULYjj.js","_app/immutable/chunks/BYPuOfIl.js","_app/immutable/chunks/CkLfrO85.js","_app/immutable/chunks/XOVt2jyA.js","_app/immutable/chunks/CgIkeJHZ.js","_app/immutable/chunks/q6L8Nphn.js","_app/immutable/chunks/oJEVkPdT.js","_app/immutable/chunks/DuLge--p.js","_app/immutable/chunks/B0122PDL.js"];
-export const stylesheets = ["_app/immutable/assets/Carousel.CGKTlaEn.css","_app/immutable/assets/ContactForm.Dj_uHNwg.css","_app/immutable/assets/13.CUCbnMdH.css"];
+export const server_id = "src/routes/portfolio/+page.server.js";
+export const imports = ["_app/immutable/nodes/13.BW3geIhH.js","_app/immutable/chunks/Bzak7iHL.js","_app/immutable/chunks/DUlwYVz9.js","_app/immutable/chunks/Cxh86oBm.js","_app/immutable/chunks/BDAqEbDC.js","_app/immutable/chunks/DrQKQOKm.js","_app/immutable/chunks/Dx8ag8yq.js","_app/immutable/chunks/Dg2kifrw.js","_app/immutable/chunks/BF9e2f9M.js","_app/immutable/chunks/SOIkhfzE.js","_app/immutable/chunks/CwN-rFay.js","_app/immutable/chunks/DOCkB3QM.js","_app/immutable/chunks/ClmfP_mt.js","_app/immutable/chunks/SoTFPx1W.js","_app/immutable/chunks/1i_jGI80.js","_app/immutable/chunks/Cm5qRT_W.js","_app/immutable/chunks/DvVViOQg.js","_app/immutable/chunks/CW9L4NUA.js","_app/immutable/chunks/dK98FsZB.js","_app/immutable/chunks/2dKB52zq.js"];
+export const stylesheets = ["_app/immutable/assets/ArtworkCard.B9QjjABf.css","_app/immutable/assets/ArtworkIndexList.C22AZs32.css","_app/immutable/assets/13.D9Au69kx.css"];
 export const fonts = [];

@@ -1,4 +1,4 @@
-import { h as head, s as stringify, e as escape_html, c as ensure_array_like } from "../../../../chunks/index.js";
+import { h as head, s as stringify, d as escape_html, e as ensure_array_like } from "../../../../chunks/index.js";
 import { A as ArchiveCard } from "../../../../chunks/ArchiveCard.js";
 import { S as SEO } from "../../../../chunks/SEO.js";
 function _page($$renderer, $$props) {
@@ -13,7 +13,7 @@ function _page($$renderer, $$props) {
       title: `${stringify(data.categoryTitle)} — ${stringify(data.pageTitles.archive)} — ${stringify(data.siteName)}`,
       description: `${stringify(data.categoryTitle)} — archive projects by Ellen Holleman.`
     });
-    $$renderer2.push(`<!----> <div class="container"><section class="section"><a href="/archive" class="back-btn svelte-1ujy7i4"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"></polyline></svg> Back to Archive</a> <h1 class="section-title">${escape_html(data.categoryTitle)}</h1> `);
+    $$renderer2.push(`<!----> <div class="container"><section class="section"><a href="/archive" class="m3-back-btn back-spacer svelte-1ujy7i4">← Back to Archive</a> <h1 class="section-title">${escape_html(data.categoryTitle)}</h1> `);
     if (data.items.length > 0) {
       $$renderer2.push("<!--[0-->");
       $$renderer2.push(`<div class="archive-grid svelte-1ujy7i4"><!--[-->`);

@@ -1,7 +1,7 @@
 <script>
 	import SEO from '$lib/components/SEO.svelte';
 	import { assetUrl } from '$lib/directus';
-	import { cubicInOut } from 'svelte/easing';
+	import { cubicOut } from 'svelte/easing';
 
 	let { data } = $props();
 
@@ -16,7 +16,7 @@
 
 	function formatDate(dateStr) {
 		if (!dateStr) return '';
-		return new Date(dateStr).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+		return new Date(dateStr).toLocaleDateString('en-US', { month: 'long', year: 'numeric' }).toUpperCase();
 	}
 
 	function formatCategory(cat) {
@@ -28,30 +28,28 @@
 		if (!body) return '';
 		const words = body.replace(/<[^>]*>/g, '').split(/\s+/).length;
 		const mins = Math.max(1, Math.ceil(words / 200));
-		return `${mins} min read`;
+		return `${mins} MIN READ`;
 	}
 
 	function toggleSort() {
 		sortOrder = sortOrder === 'newest' ? 'oldest' : 'newest';
 	}
 
-	/** Image card flies in: opacity 0→1, scale 0.8→1, rotate -5→0 */
-	function imgEnter(node) {
+	function imgEnter() {
 		return {
-			duration: 400,
-			easing: cubicInOut,
+			duration: 280,
+			easing: cubicOut,
 			css: (t) =>
-				`opacity:${t};transform:translateY(-50%) scale(${0.8 + 0.2 * t}) rotate(${-5 * (1 - t)}deg);`
+				`opacity:${t};transform:translateY(-50%) translateX(${(1 - t) * 12}px);`
 		};
 	}
 
-	/** Image card flies out: opacity 1→0, scale 1→0.8, rotate 0→5 */
-	function imgExit(node) {
+	function imgExit() {
 		return {
-			duration: 280,
-			easing: cubicInOut,
+			duration: 180,
+			easing: cubicOut,
 			css: (t) =>
-				`opacity:${t};transform:translateY(-50%) scale(${0.8 + 0.2 * t}) rotate(${5 * (1 - t)}deg);`
+				`opacity:${t};transform:translateY(-50%) translateX(${(1 - t) * 8}px);`
 		};
 	}
 </script>
@@ -67,46 +65,31 @@
 
 <div class="container">
 	<section class="news-section">
-
 		<div class="page-header">
-	<div class="page-header-title">
-    			<h1 class="page-title"><em>{data.pageTitles.news}</em></h1>
-					<p class="page-subtitle">Short blogs and publications</p>
-    
-	</div>
+			<div class="page-header-title">
+				<h1 class="page-title">{data.pageTitles.news}</h1>
+				<p class="page-subtitle">Studio notes and publications</p>
+			</div>
 
-			<button class="sort-btn" onclick={toggleSort} aria-label="Toggle sort order">
-				<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
-					<line x1="3" y1="6" x2="21" y2="6"/>
-					<line x1="3" y1="12" x2="14" y2="12"/>
-					<line x1="3" y1="18" x2="8" y2="18"/>
-				</svg>
-				{sortOrder === 'newest' ? 'Newest first' : 'Oldest first'}
-				<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2">
-					{#if sortOrder === 'newest'}
-						<polyline points="6 9 12 15 18 9"/>
-					{:else}
-						<polyline points="18 15 12 9 6 15"/>
-					{/if}
-				</svg>
+			<button class="sort-btn mono-label" onclick={toggleSort} aria-label="Toggle sort order">
+				<span>{sortOrder === 'newest' ? 'Newest first ↓' : 'Oldest first ↑'}</span>
 			</button>
 		</div>
 
 		{#if sortedItems.length > 0}
 			<ul class="news-list">
 				{#each sortedItems as item, i (item.id || item.slug)}
-				{@const firstImage = item.images?.[0]?.directus_files_id}
-				{@const thumb = firstImage
-					? assetUrl(firstImage, { width: '600', height: '450', fit: 'cover', quality: '80', format: 'webp' })
-					: ''}
-					<li class="news-item" style="--i:{i}">
+					{@const firstImage = item.images?.[0]?.directus_files_id}
+					{@const thumb = firstImage
+						? assetUrl(firstImage, { width: '600', height: '450', fit: 'cover', quality: '80', format: 'webp' })
+						: ''}
+					<li class="news-item">
 						<a
 							href="/news/{item.slug}"
 							class="news-link"
 							onmouseenter={() => (hoveredIndex = i)}
 							onmouseleave={() => (hoveredIndex = -1)}
 						>
-							<!-- Hover image reveal — desktop only -->
 							{#if hoveredIndex === i && thumb}
 								<div
 									class="hover-img"
@@ -118,31 +101,22 @@
 								</div>
 							{/if}
 
-							<!-- Index number -->
-							<span class="news-num">{String(i + 1).padStart(2, '0')}</span>
-
-							<!-- Title + meta -->
 							<div class="news-content">
 								<h2 class="news-title">{item.title}</h2>
-								<div class="news-meta">
+								<div class="news-meta mono-label">
 									{#if item.category}
 										<span class="meta-tag">{formatCategory(item.category)}</span>
 									{/if}
 									{#if item.date_published || item.date_created}
-										<span class="meta-date">{formatDate(item.date_published || item.date_created)}</span>
+										<span>{formatDate(item.date_published || item.date_created)}</span>
 									{/if}
 									{#if item.body}
-										<span class="meta-read">{readTime(item.body)}</span>
+										<span>{readTime(item.body)}</span>
 									{/if}
 								</div>
 							</div>
 
-							<!-- Arrow circle — desktop only -->
-							<div class="news-arrow" aria-hidden="true">
-								<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5">
-									<path d="M5 12h14M12 5l7 7-7 7"/>
-								</svg>
-							</div>
+							<span class="news-arrow mono-label" aria-hidden="true">→</span>
 						</a>
 					</li>
 				{/each}
@@ -150,114 +124,93 @@
 		{:else}
 			<p class="empty-state">No posts yet, check back soon.</p>
 		{/if}
-
 	</section>
 </div>
 
 <style>
-	/* ── Section ─────────────────────────────── */
 	.news-section {
 		padding: var(--space-3xl) 0 var(--space-4xl);
 	}
 
-	/* ── Header ──────────────────────────────── */
 	.page-header {
 		display: flex;
-		align-items: center;
+		align-items: flex-end;
 		justify-content: space-between;
 		gap: var(--space-lg);
-		margin-bottom: var(--space-2xl);
+		padding-bottom: var(--space-xl);
+		border-bottom: 1px solid var(--md-outline-variant);
 		flex-wrap: wrap;
 	}
 
 	.page-title {
 		font-size: var(--step-5);
-		font-weight: 600;
+		font-weight: 400;
 		margin-bottom: var(--space-xs);
 	}
-	
 
-	.page-title em {
-		font-style: normal;
-		font-weight: 500;
-	}
-	
 	.page-subtitle {
 		font-size: var(--step-0);
-		color: var(--color-text-secondary);
+		color: var(--md-on-surface-variant);
 	}
 
-	/* ── Sort button ─────────────────────────── */
 	.sort-btn {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.45em;
-		padding: 0.4rem 1rem;
-		font-size: 0.85rem;
-		font-weight: 500;
-		color: var(--color-text);
-		border: 1px solid var(--glass-border);
-		border-radius: 100px;
-		background: var(--glass-bg);
-		backdrop-filter: var(--glass-blur);
-		-webkit-backdrop-filter: var(--glass-blur);
+		padding: 0.45rem 0.9rem;
+		font-size: 0.72rem;
+		color: var(--md-on-surface);
+		border: 1px solid var(--md-outline-variant);
+		border-radius: 0;
+		background: transparent;
 		cursor: pointer;
-		transition: all var(--transition-fast);
+		transition: border-color var(--dur-fast) var(--ease-gallery);
 		white-space: nowrap;
 		flex-shrink: 0;
 	}
 
 	.sort-btn:hover {
-		border-color: var(--color-accent);
+		border-color: var(--md-on-surface);
 	}
 
-	/* ── List ────────────────────────────────── */
 	.news-list {
 		list-style: none;
 		padding: 0;
 		margin: 0;
-		border-top: 1px solid var(--color-border-light);
 	}
 
-	/* Staggered row entrance */
 	.news-item {
-		border-bottom: 1px solid var(--color-border-light);
-		opacity: 0;
-		animation: rowIn 0.8s cubic-bezier(0.76, 0, 0.24, 1) forwards;
-		animation-delay: calc(var(--i) * 0.08s);
+		border-bottom: 1px solid var(--md-outline-variant);
 	}
 
-	@keyframes rowIn {
-		from { opacity: 0; transform: translateX(-20px); }
-		to   { opacity: 1; transform: translateX(0); }
-	}
-
-	/* ── Row link ────────────────────────────── */
 	.news-link {
 		position: relative;
 		display: flex;
 		flex-direction: row;
 		align-items: center;
+		justify-content: space-between;
 		gap: 1.5rem;
-		padding: 3rem 0;
+		padding: 2.25rem 0;
 		text-decoration: none;
 		color: inherit;
 		cursor: pointer;
 		overflow: hidden;
 	}
 
-	/* ── Hover image (desktop only) ──────────── */
+	.news-link:hover {
+		opacity: 1;
+	}
+
 	.hover-img {
 		position: absolute;
 		top: 50%;
-		right: 5.5rem; /* sits just inside the arrow circle */
+		right: 4.5rem;
 		transform: translateY(-50%);
-		width: 300px;
+		width: 240px;
 		aspect-ratio: 4 / 3;
-		border-radius: 1rem;
+		border-radius: 0;
 		overflow: hidden;
 		z-index: 0;
 		pointer-events: none;
+		border: 1px solid var(--md-outline-variant);
+		box-shadow: 0 18px 36px rgba(0, 0, 0, 0.16);
 	}
 
 	.hover-img img {
@@ -267,32 +220,6 @@
 		display: block;
 	}
 
-	/* ── Index number ────────────────────────── */
-	.news-num {
-		font-size: 0.875rem;
-		font-weight: 300;
-		color: var(--color-text-muted);
-		font-variant-numeric: tabular-nums;
-		flex-shrink: 0;
-		align-self: flex-start;
-		margin-top: 0.6rem;
-		min-width: 2.5rem;
-		position: relative;
-		z-index: 1;
-	}
-
-	@media (min-width: 640px) {
-		.news-num {
-			margin-top: 0.9rem;
-			min-width: 3.5rem;
-		}
-
-		.news-link {
-			gap: 3rem;
-		}
-	}
-
-	/* ── Content block ───────────────────────── */
 	.news-content {
 		flex: 1;
 		min-width: 0;
@@ -300,87 +227,62 @@
 		z-index: 1;
 	}
 
-	/* ── Title ───────────────────────────────── */
 	.news-title {
-		font-family: 'Poppins', sans-serif;
-		font-size: clamp(1.75rem, 2.5vw + 0.75rem, 4rem);
+		font-family: var(--font-display);
+		font-size: clamp(1.5rem, 2.2vw + 0.6rem, 2.8rem);
 		font-weight: 400;
-		line-height: 1.1;
-		letter-spacing: -0.02em;
-		color: var(--color-text);
+		line-height: 1.14;
+		color: var(--md-on-surface);
 		transition:
-			transform 500ms cubic-bezier(0.76, 0, 0.24, 1),
-			color 500ms cubic-bezier(0.76, 0, 0.24, 1);
+			transform 320ms var(--ease-gallery),
+			opacity var(--dur-fast) var(--ease-gallery);
 	}
 
 	.news-link:hover .news-title {
-		transform: translateX(2rem);
-		color: var(--color-text-secondary);
+		transform: translateX(0.75rem);
 	}
 
-	/* ── Meta row ────────────────────────────── */
 	.news-meta {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		gap: 1rem;
-		margin-top: 1.25rem;
+		gap: 0.5rem 1.15rem;
+		margin-top: 0.75rem;
 		font-size: 0.7rem;
-		text-transform: uppercase;
-		letter-spacing: 0.09em;
-		font-weight: 500;
-		color: var(--color-text-secondary);
-		transition: transform 500ms cubic-bezier(0.76, 0, 0.24, 1);
+		color: var(--md-outline);
+		transition: transform 320ms var(--ease-gallery);
 	}
 
 	.news-link:hover .news-meta {
-		transform: translateX(2rem);
+		transform: translateX(0.75rem);
 	}
 
-	/* Category pill */
 	.meta-tag {
-		display: inline-flex;
-		align-items: center;
-		padding: 0.2rem 0.75rem;
-		border-radius: 9999px;
-		border: 1px solid var(--glass-border);
+		color: var(--md-on-surface-variant);
 	}
 
-	/* ── Arrow circle (desktop only) ─────────── */
 	.news-arrow {
 		flex-shrink: 0;
-		width: 4rem;
-		height: 4rem;
-		border-radius: 50%;
-		border: 1px solid var(--glass-border);
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		color: var(--color-text);
-		background: transparent;
-		transition:
-			background 500ms cubic-bezier(0.76, 0, 0.24, 1),
-			color 500ms cubic-bezier(0.76, 0, 0.24, 1),
-			border-color 500ms cubic-bezier(0.76, 0, 0.24, 1);
+		color: var(--md-outline);
 		position: relative;
-		z-index: 10;
+		z-index: 2;
+		transition:
+			transform var(--dur-fast) var(--ease-gallery),
+			color var(--dur-fast) var(--ease-gallery);
 	}
 
 	.news-link:hover .news-arrow {
-		background: var(--color-text);
-		color: var(--color-bg);
-		border-color: var(--color-text);
+		transform: translateX(3px);
+		color: var(--md-on-surface);
 	}
 
-	/* ── Empty state ─────────────────────────── */
 	.empty-state {
 		text-align: center;
-		color: var(--color-text-muted);
-		font-size: var(--step-1);
+		color: var(--md-outline);
+		font-size: var(--step-0);
 		padding: var(--space-4xl) 0;
 	}
 
-	/* ── Mobile ──────────────────────────────── */
 	@media (max-width: 767px) {
 		.hover-img,
 		.news-arrow {
@@ -388,19 +290,13 @@
 		}
 
 		.news-link {
-			padding: 1.75rem 0;
-			gap: 1rem;
+			padding: 1.5rem 0;
 		}
 
 		.news-title {
-			font-size: clamp(1.5rem, 5.5vw, 2.2rem);
+			font-size: clamp(1.35rem, 5vw, 1.9rem);
 		}
 
-		.news-meta {
-			margin-top: 0.75rem;
-		}
-
-		/* Disable slide on touch */
 		.news-link:hover .news-title,
 		.news-link:hover .news-meta {
 			transform: none;
@@ -409,6 +305,23 @@
 		.page-header {
 			align-items: flex-start;
 			flex-direction: column;
+		}
+	}
+
+	@media (hover: none), (pointer: coarse) {
+		.hover-img {
+			display: none;
+		}
+
+		.news-link:hover .news-title,
+		.news-link:hover .news-meta {
+			transform: none;
+		}
+	}
+
+	@media (max-width: 640px) {
+		.news-section {
+			padding: var(--space-2xl) 0 var(--space-3xl);
 		}
 	}
 </style>

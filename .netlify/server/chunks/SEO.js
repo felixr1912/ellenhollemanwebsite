@@ -1,4 +1,4 @@
-import { h as head, b as attr, d as derived } from "./index.js";
+import { h as head, c as attr, f as derived } from "./index.js";
 import { p as page } from "./index2.js";
 function html(value) {
   var html2 = String(value ?? "");

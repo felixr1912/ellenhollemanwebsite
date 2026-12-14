@@ -1,39 +1,38 @@
 <script>
-	import Carousel from '$lib/components/Carousel.svelte';
 	import ContactForm from '$lib/components/ContactForm.svelte';
+	import Lightbox from '$lib/components/Lightbox.svelte';
 	import SEO from '$lib/components/SEO.svelte';
 	import { assetUrl } from '$lib/directus';
 
 	let { data } = $props();
 
 	let showInquiry = $state(false);
+	let showLightbox = $state(false);
+	let lightboxIndex = $state(0);
 	let dialogEl = $state(null);
 
 	let images = $derived((data.artwork.images || [])
 		.map(img => assetUrl(img.directus_files_id, { width: '1200', quality: '90', format: 'webp' }))
 		.filter(Boolean));
 
-	let thumbnails = $derived((data.artwork.images || [])
-		.map(img => assetUrl(img.directus_files_id, { width: '200', height: '160', fit: 'cover', quality: '70', format: 'webp' }))
-		.filter(Boolean));
-
-	const categoryColors = {
-		'paintings': '#c4724a',
-		'mixed-media': '#4a9c8c',
-		'portraits': '#7b61a5',
-		'murals': '#c44a6e',
+	const markerVars = {
+		'paintings': 'var(--cat-paintings)',
+		'mixed-media': 'var(--cat-mixed-media)',
+		'portraits': 'var(--cat-portraits)',
+		'murals': 'var(--cat-murals)'
 	};
 
 	let categoryLabel = $derived(data.artwork.category
 		? data.artwork.category.replace(/-/g, ' ').replace(/\b\w/g, l => l.toUpperCase())
 		: '');
 
-	let badgeColor = $derived(categoryColors[data.artwork.category] || '#666');
+	let markerColor = $derived(markerVars[data.artwork.category] || 'var(--md-outline)');
 
 	let isMural = $derived(data.artwork.category === 'murals');
 	let isAvailable = $derived(data.artwork.availability === 'available');
 	let isSold = $derived(data.artwork.availability === 'sold');
 	let isPrivateCollection = $derived(data.artwork.availability === 'private_collection');
+	let safeSlug = $derived((data.artwork.slug || String(data.artwork.id || 'item')).replace(/[^a-zA-Z0-9_-]/g, '-'));
 
 	function openInquiry() {
 		showInquiry = true;
@@ -43,6 +42,11 @@
 	function closeInquiry() {
 		showInquiry = false;
 		dialogEl?.close();
+	}
+
+	function openLightbox(index = 0) {
+		lightboxIndex = index;
+		showLightbox = true;
 	}
 </script>
 
@@ -69,111 +73,162 @@
 />
 
 <div class="container detail-page">
-	<a href="/portfolio" class="back-btn">
-		<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
-		Back to Portfolio
-	</a>
+	<div class="detail-top-bar">
+		<a href="/portfolio" class="m3-back-btn">
+			← Back to Portfolio
+		</a>
+	</div>
 
 	<section class="artwork-detail">
 		<div class="artwork-gallery">
 			{#if images.length > 0}
-				<Carousel {images} {thumbnails} alt={data.artwork.title} autoplay={false} showThumbnails={true} />
+				<div class="canvas-stage">
+					<button
+						type="button"
+						class="primary-canvas-btn"
+						style="view-transition-name: artwork-{safeSlug};"
+						onclick={() => openLightbox(0)}
+						aria-label="Inspect {data.artwork.title} full-screen"
+					>
+						<img
+							src={images[0]}
+							alt={data.artwork.title}
+							loading="eager"
+							draggable="false"
+						/>
+					</button>
+				</div>
+
+				<div class="stage-bar">
+					<button type="button" class="inspect-link mono-label" onclick={() => openLightbox(0)}>
+						Inspect Full-Screen ↗
+					</button>
+				</div>
 			{/if}
 		</div>
 
 		<div class="artwork-card">
 			{#if categoryLabel}
-				<span class="category-badge" style="background-color: {badgeColor}">{categoryLabel}</span>
+				<div class="category-row mono-label">
+					<span class="cat-marker" style="background-color: {markerColor};" aria-hidden="true"></span>
+					<span>{categoryLabel}</span>
+				</div>
 			{/if}
 
 			<h1 class="artwork-title">{data.artwork.title}</h1>
 
+			{#if data.artwork.description}
+				<div class="about-text">
+					{@html data.artwork.description}
+				</div>
+			{/if}
+
 			{#if !isMural}
-				<div class="artwork-meta">
+				<dl class="artwork-meta">
 					{#if data.artwork.year}
-						<div class="meta-item">
-							<span class="meta-label">Year</span>
-							<span class="meta-value">{data.artwork.year}</span>
+						<div class="meta-row">
+							<dt class="meta-label mono-label">Year</dt>
+							<dd class="meta-value mono-value">{data.artwork.year}</dd>
 						</div>
 					{/if}
 
 					{#if data.artwork.materials}
-						<div class="meta-item">
-							<span class="meta-label">Medium</span>
-							<span class="meta-value">{data.artwork.materials}</span>
+						<div class="meta-row">
+							<dt class="meta-label mono-label">Medium</dt>
+							<dd class="meta-value">{data.artwork.materials}</dd>
 						</div>
 					{/if}
 
 					{#if data.artwork.dimensions}
-						<div class="meta-item">
-							<span class="meta-label">Dimensions</span>
-							<span class="meta-value">{data.artwork.dimensions}</span>
+						<div class="meta-row">
+							<dt class="meta-label mono-label">Dimensions</dt>
+							<dd class="meta-value mono-value">{data.artwork.dimensions}</dd>
 						</div>
 					{/if}
 
 					{#if data.artwork.collection_name}
-						<div class="meta-item">
-							<span class="meta-label">Collection</span>
-							<span class="meta-value">{data.artwork.collection_name}</span>
+						<div class="meta-row">
+							<dt class="meta-label mono-label">Provenance</dt>
+							<dd class="meta-value">{data.artwork.collection_name}</dd>
 						</div>
 					{/if}
-				</div>
-			{/if}
 
-			{#if data.artwork.description}
-				<div class="about-section">
-					<h2 class="about-heading">About This Work</h2>
-					<div class="about-text">
-						{@html data.artwork.description}
-					</div>
-				</div>
-			{/if}
-
-			{#if data.artwork.price}
-				<div class="price">€{data.artwork.price.toLocaleString()}</div>
+					{#if data.artwork.price}
+						<div class="meta-row">
+							<dt class="meta-label mono-label">Price</dt>
+							<dd class="meta-value price-value">€{data.artwork.price.toLocaleString()}</dd>
+						</div>
+					{/if}
+				</dl>
 			{/if}
 
 			{#if !isMural}
-				<button class="inquire-btn" onclick={openInquiry}>
+				<button class="inquire-btn mono-label" onclick={openInquiry}>
 					Inquire About This Work
 				</button>
 			{/if}
 
 			{#if isAvailable}
-				<div class="availability">
-					<span class="availability-dot"></span>
+				<div class="availability mono-label">
+					<span class="availability-square available"></span>
 					Available for purchase
 				</div>
 			{:else if isSold}
-				<div class="availability sold">
-					<span class="availability-dot sold"></span>
+				<div class="availability mono-label">
+					<span class="availability-square"></span>
 					Sold
 				</div>
 			{:else if isPrivateCollection}
-				<div class="availability private">
-					<span class="availability-dot private"></span>
+				<div class="availability mono-label">
+					<span class="availability-square"></span>
 					Private Collection
 				</div>
 			{/if}
 		</div>
 	</section>
+
+	{#if images.length > 1}
+		<section class="visual-essay">
+			<span class="mono-label essay-heading">Surface Studies &amp; Details</span>
+			<div class="essay-sequence">
+				{#each images.slice(1) as src, i (src)}
+					<button
+						type="button"
+						class="essay-frame"
+						onclick={() => openLightbox(i + 1)}
+						aria-label="Inspect {data.artwork.title} detail {i + 2}"
+					>
+						<img
+							{src}
+							alt="{data.artwork.title} — detail {i + 2}"
+							loading="lazy"
+							draggable="false"
+						/>
+					</button>
+				{/each}
+			</div>
+		</section>
+	{/if}
 </div>
+
+<!-- Studio Lightbox -->
+<Lightbox
+	bind:open={showLightbox}
+	{images}
+	initialIndex={lightboxIndex}
+	title={data.artwork.title}
+	onInquire={!isMural ? () => { showLightbox = false; openInquiry(); } : null}
+/>
 
 <!-- Inquiry Modal -->
 <dialog bind:this={dialogEl} class="inquiry-dialog" onclose={closeInquiry}>
-	<button class="close-btn" onclick={closeInquiry} aria-label="Close">
-		<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+	<button class="close-btn mono-label" onclick={closeInquiry} aria-label="Close">
+		✕
 	</button>
 
 	<div class="modal-content">
-		<div class="icon-circle">
-			<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5">
-				<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
-			</svg>
-		</div>
-
-		<h2>Inquire About This Work</h2>
-		<!-- <p>Interested in "{data.artwork.title}"? Send a message and Ellen will get back to you.</p> -->
+		<span class="mono-label modal-kicker">Artwork Inquiry</span>
+		<h2>{data.artwork.title}</h2>
 		<ContactForm artworkTitle={data.artwork.title} />
 	</div>
 </dialog>
@@ -184,222 +239,258 @@
 		overflow-x: hidden;
 	}
 
-	/* Back button */
-	.back-btn {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.4em;
-		padding: 0.5rem 1.1rem;
-		font-size: var(--step--1);
-		font-weight: 500;
-		color: var(--color-text);
-		border: 1px solid var(--glass-border);
-		border-radius: 100px;
-		background: var(--glass-bg);
-		backdrop-filter: var(--glass-blur);
-		-webkit-backdrop-filter: var(--glass-blur);
-		margin: var(--space-xl) 0;
-		transition: all var(--transition-fast);
+	.detail-top-bar {
+		padding: var(--space-xl) 0 var(--space-lg);
+		margin-bottom: var(--space-2xl);
+		border-bottom: 1px solid var(--md-outline-variant);
 	}
 
-	.back-btn:hover {
-		border-color: var(--color-accent);
-		opacity: 1;
-	}
-
-	/* Two-column layout */
+	/* Two-column gallery monograph layout */
 	.artwork-detail {
 		display: grid;
-		grid-template-columns: 1.1fr 0.9fr;
-		gap: var(--space-2xl);
+		grid-template-columns: 1.25fr 0.85fr;
+		gap: clamp(2rem, 4vw, 4.5rem);
 		align-items: start;
 		min-width: 0;
 	}
 
-	/* Gallery */
+	/* True natural aspect ratio gallery */
 	.artwork-gallery {
-		position: sticky;
-		top: 100px;
 		min-width: 0;
-		overflow: hidden;
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-sm);
 	}
 
-	.artwork-gallery :global(.carousel-viewport) {
-		aspect-ratio: 1 / 1;
-	}
-
-	.artwork-gallery :global(.single-image) {
-		aspect-ratio: 1 / 1;
+	.canvas-stage {
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		background: var(--color-surface);
 	}
 
-	.artwork-gallery :global(.single-image img) {
-		width: 100%;
-		height: 100%;
-		object-fit: contain;
-		background: var(--color-surface);
+	.primary-canvas-btn {
+		padding: 0;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		cursor: zoom-in;
+		border-radius: 0;
+		overflow: hidden;
+		box-shadow:
+			0 18px 46px rgba(0, 0, 0, 0.14),
+			0 2px 8px rgba(0, 0, 0, 0.06);
+		transition:
+			transform var(--dur-base) var(--ease-gallery),
+			box-shadow var(--dur-base) var(--ease-gallery);
 	}
 
-	.artwork-gallery :global(.slide img) {
-		object-fit: contain;
-		background: var(--color-surface);
+	.primary-canvas-btn:hover {
+		transform: translateY(-2px);
+		box-shadow:
+			0 24px 56px rgba(0, 0, 0, 0.18),
+			0 4px 12px rgba(0, 0, 0, 0.08);
 	}
 
-	/* Info card */
-	.artwork-card {
-		background: var(--glass-card-bg);
-		backdrop-filter: var(--glass-blur);
-		-webkit-backdrop-filter: var(--glass-blur);
-		border: 1px solid var(--glass-card-border);
-		border-radius: var(--radius-xl);
-		padding: var(--space-2xl);
+	.primary-canvas-btn img {
+		width: auto;
+		max-width: 100%;
+		max-height: 78vh;
+		height: auto;
+		display: block;
+	}
+
+	.stage-bar {
+		display: flex;
+		justify-content: flex-end;
+		padding-top: var(--space-sm);
+	}
+
+	.inspect-link {
+		color: var(--md-on-surface-variant);
+		padding: 0.2rem 0;
+		border-bottom: 1px solid transparent;
+		transition:
+			color var(--dur-fast) var(--ease-gallery),
+			border-color var(--dur-fast) var(--ease-gallery);
+	}
+
+	.inspect-link:hover {
+		color: var(--md-on-surface);
+		border-bottom-color: var(--md-on-surface);
+	}
+
+	.visual-essay {
+		margin-top: var(--space-3xl);
+		padding-top: var(--space-xl);
+		border-top: 1px solid var(--md-outline-variant);
 		display: flex;
 		flex-direction: column;
-		gap: var(--space-md);
-		box-shadow: var(--glass-card-shadow);
+		gap: var(--space-lg);
+	}
+
+	.essay-heading {
+		color: var(--md-outline);
+		font-size: 0.7rem;
+	}
+
+	.essay-sequence {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: clamp(1rem, 2.2vw, 2rem);
+	}
+
+	.essay-frame {
+		padding: 0;
+		width: 100%;
+		aspect-ratio: 4 / 5;
+		display: block;
+		border-radius: 0;
+		overflow: hidden;
+		cursor: zoom-in;
+		background: var(--md-surface-container-low);
+		box-shadow: none;
+	}
+
+	.essay-frame img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		display: block;
+		transition: transform var(--dur-slow) var(--ease-gallery);
+	}
+
+	.essay-frame:hover img {
+		transform: scale(1.015);
+	}
+
+	/* Borderless Sticky Curatorial Column */
+	.artwork-card {
+		position: sticky;
+		top: 98px;
+		background: transparent;
+		border: none;
+		border-radius: 0;
+		padding: 0;
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-lg);
 		min-width: 0;
 		word-break: break-word;
 	}
 
-	.category-badge {
-		display: inline-block;
-		width: fit-content;
-		padding: 0.3rem 0.9rem;
-		border-radius: 100px;
-		font-size: 0.78rem;
-		font-weight: 500;
-		color: white;
-		letter-spacing: 0.02em;
+	.category-row {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.5rem;
+		color: var(--md-on-surface-variant);
+		font-size: 0.72rem;
 	}
 
 	.artwork-title {
-		font-size: var(--step-3);
-		font-weight: 500;
-		line-height: 1.2;
-		color: var(--color-text);
-		margin-top: var(--space-xs);
-	}
-
-	/* Metadata */
-	.artwork-meta {
-		display: flex;
-		flex-direction: column;
-		gap: var(--space-sm);
-		padding-top: var(--space-sm);
-		border-top: 1px solid var(--color-border);
-	}
-
-	.meta-item {
-		display: flex;
-		flex-direction: column;
-		gap: 0.1rem;
-	}
-
-	.meta-label {
-		font-size: 0.72rem;
-		font-weight: 500;
-		text-transform: uppercase;
-		letter-spacing: 0.06em;
-		color: var(--color-text-muted);
-	}
-	.meta-value {
-		font-size: var(--step-0);
-		font-weight: 500;
-		color: var(--color-text);
-	}
-
-	/* About section */
-	.about-section {
-		padding-top: var(--space-md);
-		border-top: 1px solid var(--color-border);
-	}
-
-	.about-heading {
-		font-size: var(--step-0);
-		font-weight: 500;
-		color: var(--color-text);
-		margin-bottom: var(--space-sm);
+		font-family: var(--font-display);
+		font-size: var(--step-4);
+		font-weight: 400;
+		line-height: 1.12;
+		color: var(--md-on-surface);
 	}
 
 	.about-text {
-		color: var(--color-text-secondary);
+		color: var(--md-on-surface-variant);
 		font-size: var(--step--1);
-		line-height: 1.7;
+		line-height: 1.75;
 	}
 
 	.about-text :global(p) {
 		margin-bottom: var(--space-sm);
 	}
 
-	/* Price */
-	.price {
-		font-size: var(--step-2);
-		font-weight: 500;
-		color: var(--color-text);
-		padding-top: var(--space-sm);
-		border-top: 1px solid var(--color-border);
+	/* Hairline-ruled Metadata Ledger */
+	.artwork-meta {
+		border-top: 1px solid var(--md-outline-variant);
+		display: flex;
+		flex-direction: column;
 	}
 
-	/* Inquire button */
+	.meta-row {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: var(--space-md);
+		padding: 0.78rem 0;
+		border-bottom: 1px solid var(--md-outline-variant);
+	}
+
+	.meta-label {
+		font-size: 0.68rem;
+		color: var(--md-outline);
+		flex-shrink: 0;
+	}
+
+	.meta-value {
+		font-size: var(--step--1);
+		font-weight: 400;
+		color: var(--md-on-surface);
+		text-align: right;
+	}
+
+	.meta-value.mono-value {
+		font-family: var(--font-mono);
+		font-size: 0.86rem;
+		font-variant-numeric: tabular-nums;
+	}
+
+	.price-value {
+		font-family: var(--font-display);
+		font-size: var(--step-1);
+		font-weight: 400;
+	}
+
 	.inquire-btn {
 		width: 100%;
-		padding: 0.85rem 1.5rem;
-		font-size: var(--step-0);
-		font-weight: 500;
-		color: var(--color-text);
-		background: var(--glass-bg);
-		backdrop-filter: var(--glass-blur);
-		-webkit-backdrop-filter: var(--glass-blur);
-		border: 1px solid var(--color-border);
-		border-radius: 100px;
+		padding: 0.95rem 1.5rem;
+		color: var(--md-on-primary);
+		background: var(--md-primary);
+		border: 1px solid var(--md-primary);
+		border-radius: 0;
 		cursor: pointer;
-		transition: all var(--transition-fast);
-		letter-spacing: 0.01em;
+		transition:
+			background-color var(--dur-fast) var(--ease-gallery),
+			opacity var(--dur-fast) var(--ease-gallery);
 	}
 
 	.inquire-btn:hover {
-		border-color: var(--color-accent);
-		background: var(--color-accent);
-		color: var(--color-bg);
+		opacity: 0.86;
 	}
 
-	/* Availability */
 	.availability {
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		gap: 0.4em;
-		font-size: var(--step--1);
-		color: var(--color-text-muted);
+		gap: 0.5rem;
+		font-size: 0.7rem;
+		color: var(--md-on-surface-variant);
 	}
 
-	.availability-dot {
-		width: 8px;
-		height: 8px;
-		border-radius: 50%;
-		background: #4caf50;
+	.availability-square {
+		width: 6px;
+		height: 6px;
+		border-radius: 0;
+		background: var(--md-outline);
 		flex-shrink: 0;
 	}
 
-	.availability-dot.sold {
-		background: #e53935;
+	.availability-square.available {
+		background: var(--md-on-surface);
 	}
 
-	.availability-dot.private {
-		background: #7864b4;
-	}
-
-	/* Dialog */
+	/* Sharp Dialog */
 	.inquiry-dialog {
-		max-width: 600px;
+		max-width: 580px;
 		width: 90vw;
 		padding: var(--space-2xl) var(--space-xl);
-		border-radius: var(--radius-xl);
-		border: 1px solid var(--glass-border);
-		background: var(--color-bg);
+		border-radius: 0;
+		border: 1px solid var(--md-outline-variant);
+		background: var(--md-surface);
 	}
 
 	.close-btn {
@@ -411,218 +502,76 @@
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		border-radius: 50%;
-		background: var(--glass-bg);
-		border: 1px solid var(--glass-border);
-		color: var(--color-text-muted);
-		transition: all var(--transition-fast);
+		border-radius: 0;
+		background: transparent;
+		border: 1px solid var(--md-outline-variant);
+		color: var(--md-on-surface-variant);
+		transition:
+			border-color var(--dur-fast) var(--ease-gallery),
+			color var(--dur-fast) var(--ease-gallery);
 		cursor: pointer;
 	}
 
 	.close-btn:hover {
-		color: var(--color-text);
-		background: var(--glass-card-bg);
+		color: var(--md-on-surface);
+		border-color: var(--md-on-surface);
 	}
 
 	.modal-content {
-		text-align: center;
 		display: flex;
 		flex-direction: column;
-		align-items: center;
+		align-items: stretch;
 	}
 
-	.icon-circle {
-		width: 60px;
-		height: 60px;
-		border-radius: 50%;
-		background: var(--glass-bg);
-		border: 1px solid var(--glass-border);
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		margin-bottom: var(--space-lg);
-		color: var(--color-text);
+	.modal-kicker {
+		color: var(--md-outline);
+		margin-bottom: var(--space-xs);
 	}
 
 	.modal-content h2 {
+		font-family: var(--font-display);
 		font-size: var(--step-3);
-		font-weight: 600;
-		margin-bottom: var(--space-sm);
+		font-weight: 400;
+		margin-bottom: var(--space-lg);
 	}
 
-	.modal-content > p {
-		font-size: var(--step--1);
-		color: var(--color-text-muted);
-		margin-bottom: var(--space-xl);
-		line-height: 1.6;
-		max-width: 340px;
-	}
-
-	/* Responsive */
-
-	/* Tablets and smaller laptops */
-	@media (max-width: 1200px) {
-		.artwork-detail {
-			grid-template-columns: 1fr 1fr;
-			gap: var(--space-xl);
-		}
-
-		.artwork-gallery {
-			position: static;
-		}
-
-		.artwork-card {
-			padding: var(--space-xl);
-		}
-
-		.artwork-title {
-			font-size: var(--step-2);
-		}
-	}
-
-	/* Tablets portrait — single column */
-	@media (max-width: 900px) {
+	@media (max-width: 1100px) {
 		.artwork-detail {
 			grid-template-columns: 1fr;
-			gap: var(--space-xl);
-		}
-
-		.artwork-gallery {
-			position: static;
-			max-width: min(600px, 100%);
-			margin: 0 auto;
+			gap: var(--space-2xl);
 		}
 
 		.artwork-card {
-			padding: var(--space-xl);
-		}
-
-		.artwork-title {
-			font-size: var(--step-2);
+			position: static;
 		}
 	}
 
-	/* Small tablets / large phones */
 	@media (max-width: 640px) {
 		.detail-page {
 			padding-bottom: var(--space-2xl);
 		}
 
-		.back-btn {
-			margin: var(--space-md) 0;
-			font-size: 0.82rem;
-			padding: 0.4rem 0.9rem;
-		}
-
-		.artwork-detail {
-			gap: var(--space-lg);
-		}
-
-		.artwork-card {
-			padding: var(--space-lg);
-			border-radius: var(--radius-lg);
+		.detail-top-bar {
+			padding: var(--space-md) 0;
+			margin-bottom: var(--space-lg);
 		}
 
 		.artwork-title {
-			font-size: var(--step-1);
+			font-size: var(--step-3);
 		}
 
-		.artwork-gallery :global(.carousel-viewport) {
-			aspect-ratio: 4 / 3;
+		.visual-essay {
+			margin-top: var(--space-2xl);
 		}
 
-		.artwork-gallery :global(.single-image) {
-			aspect-ratio: 4 / 3;
-		}
-
-		.artwork-gallery :global(.carousel-btn) {
-			width: 38px;
-			height: 38px;
-		}
-
-		.artwork-gallery :global(.carousel-btn.prev) {
-			left: var(--space-sm);
-		}
-
-		.artwork-gallery :global(.carousel-btn.next) {
-			right: var(--space-sm);
-		}
-
-		.price {
-			font-size: var(--step-1);
-		}
-
-		.inquire-btn {
-			padding: 0.75rem 1.2rem;
-			font-size: var(--step--1);
+		.essay-sequence {
+			grid-template-columns: 1fr;
+			gap: var(--space-md);
 		}
 
 		.inquiry-dialog {
 			width: 95vw;
 			padding: var(--space-xl) var(--space-lg);
-		}
-
-		.modal-content h2 {
-			font-size: var(--step-2);
-		}
-
-		.icon-circle {
-			width: 50px;
-			height: 50px;
-		}
-	}
-
-	/* Small phones */
-	@media (max-width: 400px) {
-		.artwork-card {
-			padding: var(--space-md);
-		}
-
-		.artwork-title {
-			font-size: var(--step-0);
-		}
-
-		.category-badge {
-			font-size: 0.7rem;
-			padding: 0.25rem 0.7rem;
-		}
-
-		.meta-value {
-			font-size: var(--step--1);
-		}
-
-		.about-text {
-			font-size: 0.85rem;
-		}
-
-		.price {
-			font-size: var(--step-0);
-		}
-
-		.inquire-btn {
-			padding: 0.7rem 1rem;
-			font-size: 0.85rem;
-		}
-
-		.inquiry-dialog {
-			width: 98vw;
-			padding: var(--space-lg) var(--space-md);
-			border-radius: var(--radius-lg);
-		}
-
-		.modal-content h2 {
-			font-size: var(--step-1);
-		}
-
-		.icon-circle {
-			width: 44px;
-			height: 44px;
-			margin-bottom: var(--space-md);
-		}
-
-		.close-btn {
-			width: 28px;
-			height: 28px;
 		}
 	}
 </style>
