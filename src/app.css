@@ -4,6 +4,7 @@
    ============================================ */
 
 :root {
+  color-scheme: light;
   /* Typography families */
   --font-display: 'Fraunces', Georgia, serif;
   --font-body: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -117,53 +118,6 @@
   --transition-slow: 520ms var(--ease-gallery);
 }
 
-/* Dark mode overrides — Deep Gallery Charcoal */
-html.dark {
-  color-scheme: dark;
-
-  --md-surface: #0F0F0F;
-  --md-surface-dim: #0A0A0A;
-  --md-surface-container-lowest: #0A0A0A;
-  --md-surface-container-low: #161616;
-  --md-surface-container: #1C1C1C;
-  --md-surface-container-high: #242424;
-  --md-surface-container-highest: #2E2E2E;
-  --md-on-surface: #F2F2F2;
-  --md-on-surface-variant: #A6A6A6;
-  --md-outline: #7A7A7A;
-  --md-outline-variant: #262626;
-
-  --md-primary: #F2F2F2;
-  --md-on-primary: #0F0F0F;
-  --md-primary-container: #242424;
-  --md-on-primary-container: #F2F2F2;
-
-  --md-secondary: #F2F2F2;
-  --md-on-secondary: #0F0F0F;
-  --md-secondary-container: #242424;
-  --md-on-secondary-container: #F2F2F2;
-
-  --md-tertiary: #F2F2F2;
-  --md-on-tertiary: #0F0F0F;
-  --md-tertiary-container: #242424;
-  --md-on-tertiary-container: #F2F2F2;
-
-  --cat-paintings: #D97B5B;
-  --cat-mixed-media: #6CB5A3;
-  --cat-portraits: #A98CD1;
-  --cat-murals: #D97294;
-  --cat-cultural-productions: #A98CD1;
-  --cat-urban-activism: #D97B5B;
-  --cat-spatial-design: #6CB5A3;
-  --cat-specials: #D97294;
-
-  --color-accent-hover: #D9D9D9;
-  --color-overlay: rgba(10, 10, 10, 0.84);
-
-  --glass-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
-  --glass-card-shadow: 0 14px 36px rgba(0, 0, 0, 0.5);
-}
-
 /* Reset */
 *,
 *::before,
@@ -204,10 +158,6 @@ body::before {
   background-image: url("/grain.png");
   background-repeat: repeat;
   background-size: 128px 128px;
-}
-
-html.dark body::before {
-  opacity: 0.024;
 }
 
 @media (max-width: 768px), (pointer: coarse) {

@@ -10,7 +10,6 @@
 	let scrolled = $state(false);
 	let scrollProgress = $state(0);
 	let showProgress = $state(false);
-	let darkMode = $state(false);
 
 	// Footer inline newsletter state
 	let nlSending = $state(false);
@@ -81,16 +80,6 @@
 		navOpen = false;
 	}
 
-	function toggleDarkMode() {
-		darkMode = !darkMode;
-		if (typeof document !== 'undefined') {
-			document.documentElement.classList.toggle('dark', darkMode);
-			try {
-				localStorage.setItem('theme', darkMode ? 'dark' : 'light');
-			} catch {}
-		}
-	}
-
 	async function handleFooterNewsletter(e) {
 		e.preventDefault();
 		nlSending = true;
@@ -111,24 +100,6 @@
 			nlSending = false;
 		}
 	}
-
-	// Sync dark mode state with DOM class & listen for live system preference changes
-	$effect(() => {
-		if (typeof document !== 'undefined') {
-			darkMode = document.documentElement.classList.contains('dark');
-
-			const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
-			function onSystemChange(e) {
-				const saved = localStorage.getItem('theme');
-				if (!saved) {
-					darkMode = e.matches;
-					document.documentElement.classList.toggle('dark', darkMode);
-				}
-			}
-			mediaQuery.addEventListener('change', onSystemChange);
-			return () => mediaQuery.removeEventListener('change', onSystemChange);
-		}
-	});
 
 	// Lock background scroll when mobile drawer is open
 	$effect(() => {
@@ -206,14 +177,6 @@
 						<a href="/contact" class:active={page.url.pathname.startsWith('/contact')} onclick={closeNav}>Contact</a>
 					</li>
 				</ul>
-
-				<button class="dark-mode-toggle" onclick={toggleDarkMode} aria-label="Toggle dark mode">
-					{#if darkMode}
-						<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
-					{:else}
-						<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
-					{/if}
-				</button>
 			</nav>
 		</div>
 
@@ -264,12 +227,8 @@
 			</ul>
 		</nav>
 
-		<div class="mobile-overlay-footer">
-			<button class="dark-mode-toggle-overlay mono-label" onclick={toggleDarkMode} aria-label="Toggle dark mode">
-				{darkMode ? 'Light Mode' : 'Dark Mode'}
-			</button>
-
-			{#if data.siteSettings?.social_facebook || data.siteSettings?.social_instagram || data.siteSettings?.social_linkedin}
+		{#if data.siteSettings?.social_facebook || data.siteSettings?.social_instagram || data.siteSettings?.social_linkedin}
+			<div class="mobile-overlay-footer">
 				<div class="mobile-socials">
 					{#if data.siteSettings?.social_facebook}
 						<a href={data.siteSettings.social_facebook} target="_blank" rel="noopener" aria-label="Facebook">Facebook</a>
@@ -281,8 +240,8 @@
 						<a href={data.siteSettings.social_linkedin} target="_blank" rel="noopener" aria-label="LinkedIn">LinkedIn</a>
 					{/if}
 				</div>
-			{/if}
-		</div>
+			</div>
+		{/if}
 	</div>
 
 	<main class="page-content" style="padding-top: 74px;">
@@ -493,28 +452,6 @@
 		font-weight: 600;
 	}
 
-	.dark-mode-toggle {
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		width: 34px;
-		height: 34px;
-		border: 1px solid var(--md-outline-variant);
-		border-radius: 0;
-		color: var(--md-on-surface-variant);
-		background: transparent;
-		transition:
-			border-color var(--dur-fast) var(--ease-gallery),
-			color var(--dur-fast) var(--ease-gallery);
-		cursor: pointer;
-		flex-shrink: 0;
-	}
-
-	.dark-mode-toggle:hover {
-		border-color: var(--md-on-surface);
-		color: var(--md-on-surface);
-	}
-
 	/* Mobile Trigger */
 	.menu-toggle {
 		display: none;
@@ -685,12 +622,6 @@
 		gap: var(--space-md);
 		padding: var(--space-lg) var(--space-xl);
 		border-top: 1px solid var(--md-outline-variant);
-	}
-
-	.dark-mode-toggle-overlay {
-		padding: 0.5rem 0.9rem;
-		border: 1px solid var(--md-outline-variant);
-		color: var(--md-on-surface);
 	}
 
 	.mobile-socials {

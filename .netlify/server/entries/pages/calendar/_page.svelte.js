@@ -193,7 +193,7 @@ function _page($$renderer, $$props) {
     $$renderer2.push(`<!--]--> `);
     NewsletterStrip($$renderer2, {
       heading: "Exhibition invitations",
-      copy: "Receive a quiet note before upcoming exhibitions and open studios."
+      copy: "Receive a quiet note before upcoming exhibitions and other events"
     });
     $$renderer2.push(`<!----></section></div>`);
   });
