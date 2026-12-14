@@ -7,6 +7,7 @@
     "imports": [
       "_root.js",
       "_environment.js",
+      "_server.js",
       "_internal.js"
     ]
   },
@@ -120,7 +121,8 @@
     "name": "internal",
     "imports": [
       "_root.js",
-      "_environment.js"
+      "_environment.js",
+      "_server.js"
     ],
     "dynamicImports": [
       "src/hooks.server.js"
@@ -133,6 +135,10 @@
       "_index.js",
       "_false.js"
     ]
+  },
+  "_server.js": {
+    "file": "chunks/server.js",
+    "name": "server"
   },
   "_shared.js": {
     "file": "chunks/shared.js",
@@ -153,6 +159,7 @@
     "imports": [
       "_shared.js",
       "_false.js",
+      "_server.js",
       "_environment.js"
     ]
   },
@@ -163,7 +170,7 @@
     "isEntry": true,
     "imports": [
       "_false.js",
-      "_environment.js",
+      "_server.js",
       "_shared.js",
       "_exports.js",
       "_utils.js",
@@ -175,7 +182,10 @@
     "name": "entries/hooks.server",
     "src": "src/hooks.server.js",
     "isEntry": true,
-    "isDynamicEntry": true
+    "isDynamicEntry": true,
+    "imports": [
+      "_environment.js"
+    ]
   },
   "src/routes/+error.svelte": {
     "file": "entries/pages/_error.svelte.js",

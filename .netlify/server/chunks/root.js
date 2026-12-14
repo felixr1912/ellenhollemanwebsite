@@ -1,5 +1,5 @@
 import { H as HYDRATION_ERROR, C as COMMENT_NODE, i as HYDRATION_END, j as HYDRATION_START, k as HYDRATION_START_ELSE, r as run_all, B as BOUNDARY_EFFECT, R as REACTION_RAN, E as ERROR_VALUE, l as EFFECT, m as CONNECTED, o as CLEAN, M as MAYBE_DIRTY, D as DIRTY, p as DERIVED, W as WAS_MARKED, I as INERT, q as BLOCK_EFFECT, U as UNINITIALIZED, t as deferred, u as RENDER_EFFECT, v as MANAGED_EFFECT, w as ROOT_EFFECT, x as BRANCH_EFFECT, y as DESTROYED, A as ASYNC, z as includes, F as HYDRATION_START_FAILED, G as EFFECT_TRANSPARENT, J as EFFECT_PRESERVED, S as STALE_REACTION, n as noop, K as EAGER_EFFECT, L as STATE_SYMBOL, N as object_prototype, O as array_prototype, P as get_descriptor, Q as get_prototype_of, T as is_array, V as is_extensible, X as HEAD_EFFECT, Y as DESTROYING, Z as USER_EFFECT, _ as REACTION_IS_UPDATING, $ as index_of, a0 as define_property, a1 as array_from, a2 as is_passive_event, a3 as LEGACY_PROPS, a4 as render, a5 as setContext, f as derived } from "./index.js";
-import { B as BROWSER } from "./false.js";
+import { d as dev } from "./false.js";
 import "clsx";
 function equals(value) {
   return value === this.v;
@@ -2128,7 +2128,7 @@ function update_effect(effect) {
     effect.teardown = typeof teardown === "function" ? teardown : null;
     effect.wv = write_version;
     var dep;
-    if (BROWSER && tracing_mode_flag && (effect.f & DIRTY) !== 0 && effect.deps !== null) ;
+    if (dev && tracing_mode_flag && (effect.f & DIRTY) !== 0 && effect.deps !== null) ;
   } finally {
     is_updating_effect = was_updating_effect;
     active_effect = previous_effect;
