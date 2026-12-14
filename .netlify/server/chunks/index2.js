@@ -1,5 +1,5 @@
 import "clsx";
-import { n as noop, a6 as getContext } from "./index.js";
+import { n as noop, a5 as getContext } from "./index.js";
 import { w as writable } from "./exports.js";
 import "@sveltejs/kit/internal/server";
 import "./root.js";

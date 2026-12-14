@@ -133,7 +133,7 @@ function _layout($$renderer, $$props) {
     $$renderer2.push(`<!--]--></div> <div class="footer-col footer-newsletter svelte-12qhfyh"><h4 class="mono-label svelte-12qhfyh">Newsletter</h4> `);
     {
       $$renderer2.push("<!--[-1-->");
-      $$renderer2.push(`<p class="nl-copy svelte-12qhfyh">Occasional notes when new works or exhibitions open.</p> <form class="nl-form svelte-12qhfyh"><input type="hidden" name="a" value="ga0yzre3ec"/> <input type="hidden" name="l" value="jgyzi3xu6m"/> <input type="email" name="wg5PV9slKN" placeholder="Email address" aria-label="Email address for newsletter" required="" class="svelte-12qhfyh"/> <input autocomplete="new-password" type="email" name="email" style="position:absolute;top:-9999px;left:-9999px;" tabindex="-1" class="svelte-12qhfyh"/> <button type="submit" class="nl-submit mono-label svelte-12qhfyh"${attr("disabled", nlSending, true)}>${escape_html("Join")}</button></form> `);
+      $$renderer2.push(`<p class="nl-copy svelte-12qhfyh">Join my mailing list for early access to new paintings, exhibition news, and behind-the-scenes updates.</p> <form class="nl-form svelte-12qhfyh"><input type="hidden" name="a" value="ga0yzre3ec"/> <input type="hidden" name="l" value="jgyzi3xu6m"/> <input type="email" name="wg5PV9slKN" placeholder="Email address" aria-label="Email address for newsletter" required="" class="svelte-12qhfyh"/> <input autocomplete="new-password" type="email" name="email" style="position:absolute;top:-9999px;left:-9999px;" tabindex="-1" class="svelte-12qhfyh"/> <button type="submit" class="nl-submit mono-label svelte-12qhfyh"${attr("disabled", nlSending, true)}>${escape_html("Join")}</button></form> `);
       {
         $$renderer2.push("<!--[-1-->");
       }

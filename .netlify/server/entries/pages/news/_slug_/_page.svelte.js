@@ -1,5 +1,6 @@
 import { h as head, s as stringify, d as escape_html, f as derived } from "../../../../chunks/index.js";
 import { C as Carousel } from "../../../../chunks/Carousel.js";
+import { N as NewsletterStrip } from "../../../../chunks/NewsletterStrip.js";
 import { S as SEO, h as html } from "../../../../chunks/SEO.js";
 import { c as assetUrl } from "../../../../chunks/directus.js";
 function _page($$renderer, $$props) {
@@ -79,7 +80,13 @@ function _page($$renderer, $$props) {
     } else {
       $$renderer2.push("<!--[-1-->");
     }
-    $$renderer2.push(`<!--]--></div></article>`);
+    $$renderer2.push(`<!--]--> `);
+    NewsletterStrip($$renderer2, {
+      compact: true,
+      heading: "Studio notes in your inbox",
+      copy: "Occasional letters when new paintings, stories, or exhibitions arrive."
+    });
+    $$renderer2.push(`<!----></div></article>`);
   });
 }
 export {

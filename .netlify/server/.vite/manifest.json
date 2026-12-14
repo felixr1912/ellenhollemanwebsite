@@ -60,19 +60,33 @@
       "_app/immutable/assets/Carousel.DkruMdS_.css"
     ]
   },
-  "_ContactForm.Dut8TUnm.css": {
-    "file": "_app/immutable/assets/ContactForm.Dut8TUnm.css",
-    "src": "_ContactForm.Dut8TUnm.css"
+  "_NewsletterModal.AZI4YFVj.css": {
+    "file": "_app/immutable/assets/NewsletterModal.AZI4YFVj.css",
+    "src": "_NewsletterModal.AZI4YFVj.css"
   },
-  "_ContactForm.js": {
-    "file": "chunks/ContactForm.js",
-    "name": "ContactForm",
+  "_NewsletterModal.js": {
+    "file": "chunks/NewsletterModal.js",
+    "name": "NewsletterModal",
     "imports": [
       "_index.js"
     ],
     "css": [
-      "_app/immutable/assets/ContactForm.Dut8TUnm.css"
+      "_app/immutable/assets/NewsletterModal.AZI4YFVj.css"
     ]
+  },
+  "_NewsletterStrip.js": {
+    "file": "chunks/NewsletterStrip.js",
+    "name": "NewsletterStrip",
+    "imports": [
+      "_index.js"
+    ],
+    "css": [
+      "_app/immutable/assets/NewsletterStrip.w7bXQy-5.css"
+    ]
+  },
+  "_NewsletterStrip.w7bXQy-5.css": {
+    "file": "_app/immutable/assets/NewsletterStrip.w7bXQy-5.css",
+    "src": "_NewsletterStrip.w7bXQy-5.css"
   },
   "_SEO.js": {
     "file": "chunks/SEO.js",
@@ -370,6 +384,7 @@
       "_ArtworkCard.js",
       "_directus.js",
       "_ArtworkIndexList.svelte_svelte_type_style_lang.js",
+      "_NewsletterStrip.js",
       "_SEO.js"
     ],
     "css": [
@@ -393,7 +408,8 @@
     "imports": [
       "_index.js",
       "_directus.js",
-      "_SEO.js"
+      "_SEO.js",
+      "_NewsletterStrip.js"
     ],
     "css": [
       "_app/immutable/assets/_page.Dxoyn6ET.css"
@@ -406,11 +422,11 @@
     "isEntry": true,
     "imports": [
       "_index.js",
-      "_ContactForm.js",
+      "_NewsletterModal.js",
       "_SEO.js"
     ],
     "css": [
-      "_app/immutable/assets/_page.Bq4rpLpV.css"
+      "_app/immutable/assets/_page.BSpUn71e.css"
     ]
   },
   "src/routes/copyright/+page.server.js": {
@@ -475,6 +491,7 @@
     "imports": [
       "_index.js",
       "_Carousel.js",
+      "_NewsletterStrip.js",
       "_SEO.js",
       "_directus.js"
     ],
@@ -546,12 +563,12 @@
     "isEntry": true,
     "imports": [
       "_index.js",
-      "_ContactForm.js",
+      "_NewsletterModal.js",
       "_SEO.js",
       "_directus.js"
     ],
     "css": [
-      "_app/immutable/assets/_page.CbRbl6zo.css"
+      "_app/immutable/assets/_page.DymPF_gz.css"
     ]
   },
   "src/routes/privacy-policy/+page.server.js": {

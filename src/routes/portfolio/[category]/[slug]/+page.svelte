@@ -1,6 +1,7 @@
 <script>
 	import ContactForm from '$lib/components/ContactForm.svelte';
 	import Lightbox from '$lib/components/Lightbox.svelte';
+	import NewsletterModal from '$lib/components/NewsletterModal.svelte';
 	import SEO from '$lib/components/SEO.svelte';
 	import { assetUrl } from '$lib/directus';
 
@@ -8,6 +9,7 @@
 
 	let showInquiry = $state(false);
 	let showLightbox = $state(false);
+	let showNewsletter = $state(false);
 	let lightboxIndex = $state(0);
 	let dialogEl = $state(null);
 
@@ -184,6 +186,18 @@
 					Private Collection
 				</div>
 			{/if}
+
+			{#if isSold || isPrivateCollection}
+				<div class="sold-newsletter">
+					<button
+						type="button"
+						class="sold-newsletter-link mono-label"
+						onclick={() => (showNewsletter = true)}
+					>
+						Get notified of new works →
+					</button>
+				</div>
+			{/if}
 		</div>
 	</section>
 
@@ -232,6 +246,8 @@
 		<ContactForm artworkTitle={data.artwork.title} />
 	</div>
 </dialog>
+
+<NewsletterModal bind:open={showNewsletter} />
 
 <style>
 	.detail-page {
@@ -481,6 +497,27 @@
 
 	.availability-square.available {
 		background: var(--md-on-surface);
+	}
+
+	.sold-newsletter {
+		padding-top: var(--space-md);
+		border-top: 1px solid var(--md-outline-variant);
+		text-align: center;
+	}
+
+	.sold-newsletter-link {
+		font-size: 0.68rem;
+		color: var(--md-on-surface-variant);
+		padding-bottom: 0.18rem;
+		border-bottom: 1px solid var(--md-outline-variant);
+		transition:
+			color var(--dur-fast) var(--ease-gallery),
+			border-color var(--dur-fast) var(--ease-gallery);
+	}
+
+	.sold-newsletter-link:hover {
+		color: var(--md-on-surface);
+		border-bottom-color: var(--md-on-surface);
 	}
 
 	/* Sharp Dialog */

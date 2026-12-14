@@ -2,6 +2,7 @@ import { h as head, s as stringify, d as escape_html, e as ensure_array_like, a 
 import { A as ArtworkCard } from "../../../chunks/ArtworkCard.js";
 import "../../../chunks/directus.js";
 import "../../../chunks/ArtworkIndexList.svelte_svelte_type_style_lang.js";
+import { N as NewsletterStrip } from "../../../chunks/NewsletterStrip.js";
 import { S as SEO } from "../../../chunks/SEO.js";
 function _page($$renderer, $$props) {
   $$renderer.component(($$renderer2) => {
@@ -105,7 +106,12 @@ function _page($$renderer, $$props) {
       $$renderer2.push("<!--[-1-->");
       $$renderer2.push(`<p class="empty-state svelte-1yb49kk">No works currently available in this category. Please check back or <a href="/contact" class="svelte-1yb49kk">get in touch</a> for commissions and studio visits.</p>`);
     }
-    $$renderer2.push(`<!--]--> <div class="collector-banner svelte-1yb49kk"><div class="banner-copy svelte-1yb49kk"><span class="mono-label banner-kicker svelte-1yb49kk">Private Viewing &amp; Commissions</span> <h2 class="svelte-1yb49kk">Looking for a specific size or wanting to view a piece in person?</h2> <p class="svelte-1yb49kk">Studio visits in Zaltbommel and framed delivery across Europe can be arranged directly.</p></div> <a href="/contact" class="btn btn-primary banner-cta svelte-1yb49kk">Arrange a Studio Inquiry</a></div></section></div>`);
+    $$renderer2.push(`<!--]--> <div class="collector-banner svelte-1yb49kk"><div class="banner-copy svelte-1yb49kk"><span class="mono-label banner-kicker svelte-1yb49kk">Private Viewing &amp; Commissions</span> <h2 class="svelte-1yb49kk">Looking for a specific size or wanting to view a piece in person?</h2> <p class="svelte-1yb49kk">Studio visits in Zaltbommel and framed delivery across Europe can be arranged directly.</p></div> <a href="/contact" class="btn btn-primary banner-cta svelte-1yb49kk">Arrange a Studio Inquiry</a></div> `);
+    NewsletterStrip($$renderer2, {
+      heading: "Early access to new works",
+      copy: "Be notified first when new original paintings and mixed-media pieces leave the studio."
+    });
+    $$renderer2.push(`<!----></section></div>`);
   });
 }
 export {

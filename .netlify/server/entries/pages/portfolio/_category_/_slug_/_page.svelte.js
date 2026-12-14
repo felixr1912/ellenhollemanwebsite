@@ -1,5 +1,5 @@
-import { a as attr_class, c as attr, d as escape_html, s as stringify, b as attr_style, g as bind_props, h as head, e as ensure_array_like, f as derived } from "../../../../../chunks/index.js";
-import { C as ContactForm } from "../../../../../chunks/ContactForm.js";
+import { a as attr_class, c as attr, d as escape_html, s as stringify, b as attr_style, a6 as bind_props, h as head, e as ensure_array_like, f as derived } from "../../../../../chunks/index.js";
+import { C as ContactForm, N as NewsletterModal } from "../../../../../chunks/NewsletterModal.js";
 import { S as SEO, h as html } from "../../../../../chunks/SEO.js";
 import { c as assetUrl } from "../../../../../chunks/directus.js";
 function Lightbox($$renderer, $$props) {
@@ -52,6 +52,7 @@ function _page($$renderer, $$props) {
   $$renderer.component(($$renderer2) => {
     let { data } = $$props;
     let showLightbox = false;
+    let showNewsletter = false;
     let lightboxIndex = 0;
     let images = derived(() => (data.artwork.images || []).map((img) => assetUrl(img.directus_files_id, { width: "1200", quality: "90", format: "webp" })).filter(Boolean));
     const markerVars = {
@@ -185,6 +186,13 @@ function _page($$renderer, $$props) {
       } else {
         $$renderer3.push("<!--[-1-->");
       }
+      $$renderer3.push(`<!--]--> `);
+      if (isSold() || isPrivateCollection()) {
+        $$renderer3.push("<!--[0-->");
+        $$renderer3.push(`<div class="sold-newsletter svelte-ror2uw"><button type="button" class="sold-newsletter-link mono-label svelte-ror2uw">Get notified of new works →</button></div>`);
+      } else {
+        $$renderer3.push("<!--[-1-->");
+      }
       $$renderer3.push(`<!--]--></div></section> `);
       if (images().length > 1) {
         $$renderer3.push("<!--[0-->");
@@ -216,7 +224,17 @@ function _page($$renderer, $$props) {
       });
       $$renderer3.push(`<!----> <dialog class="inquiry-dialog svelte-ror2uw"><button class="close-btn mono-label svelte-ror2uw" aria-label="Close">✕</button> <div class="modal-content svelte-ror2uw"><span class="mono-label modal-kicker svelte-ror2uw">Artwork Inquiry</span> <h2 class="svelte-ror2uw">${escape_html(data.artwork.title)}</h2> `);
       ContactForm($$renderer3, { artworkTitle: data.artwork.title });
-      $$renderer3.push(`<!----></div></dialog>`);
+      $$renderer3.push(`<!----></div></dialog> `);
+      NewsletterModal($$renderer3, {
+        get open() {
+          return showNewsletter;
+        },
+        set open($$value) {
+          showNewsletter = $$value;
+          $$settled = false;
+        }
+      });
+      $$renderer3.push(`<!---->`);
     }
     do {
       $$settled = true;

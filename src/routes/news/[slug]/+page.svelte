@@ -1,5 +1,6 @@
 <script>
 	import Carousel from '$lib/components/Carousel.svelte';
+	import NewsletterStrip from '$lib/components/NewsletterStrip.svelte';
 	import SEO from '$lib/components/SEO.svelte';
 	import { assetUrl } from '$lib/directus';
 
@@ -76,6 +77,12 @@
 				{@html data.item.body}
 			</div>
 		{/if}
+
+		<NewsletterStrip
+			compact={true}
+			heading="Studio notes in your inbox"
+			copy="Occasional letters when new paintings, stories, or exhibitions arrive."
+		/>
 	</div>
 </article>
 

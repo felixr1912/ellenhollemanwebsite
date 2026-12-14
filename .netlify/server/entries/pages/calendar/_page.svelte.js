@@ -1,6 +1,7 @@
 import { a as attr_class, d as escape_html, c as attr, b as attr_style, f as derived, h as head, s as stringify, e as ensure_array_like } from "../../../chunks/index.js";
 import { c as assetUrl } from "../../../chunks/directus.js";
 import { h as html, S as SEO } from "../../../chunks/SEO.js";
+import { N as NewsletterStrip } from "../../../chunks/NewsletterStrip.js";
 function EventCard($$renderer, $$props) {
   $$renderer.component(($$renderer2) => {
     let { event, upcoming = false, happeningNow = false } = $$props;
@@ -189,7 +190,12 @@ function _page($$renderer, $$props) {
       $$renderer2.push("<!--[-1-->");
       $$renderer2.push(`<p class="empty-state svelte-13luymz">No events to show. Check back soon.</p>`);
     }
-    $$renderer2.push(`<!--]--></section></div>`);
+    $$renderer2.push(`<!--]--> `);
+    NewsletterStrip($$renderer2, {
+      heading: "Exhibition invitations",
+      copy: "Receive a quiet note before upcoming exhibitions and open studios."
+    });
+    $$renderer2.push(`<!----></section></div>`);
   });
 }
 export {

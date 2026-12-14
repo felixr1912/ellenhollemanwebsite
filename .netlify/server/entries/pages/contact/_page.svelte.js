@@ -1,24 +1,6 @@
-import { c as attr, d as escape_html, g as bind_props, h as head, s as stringify } from "../../../chunks/index.js";
-import { C as ContactForm } from "../../../chunks/ContactForm.js";
+import { h as head, d as escape_html, s as stringify, c as attr } from "../../../chunks/index.js";
+import { C as ContactForm, N as NewsletterModal } from "../../../chunks/NewsletterModal.js";
 import { S as SEO } from "../../../chunks/SEO.js";
-function NewsletterModal($$renderer, $$props) {
-  $$renderer.component(($$renderer2) => {
-    let { open = false, onclose = () => {
-    } } = $$props;
-    let sending = false;
-    $$renderer2.push(`<dialog class="newsletter-modal svelte-m2qpe8"><button class="close-btn mono-label svelte-m2qpe8" aria-label="Close">✕</button> <div class="modal-content svelte-m2qpe8">`);
-    {
-      $$renderer2.push("<!--[-1-->");
-      $$renderer2.push(`<span class="mono-label status-kicker svelte-m2qpe8">Studio Notes</span> <h2 class="svelte-m2qpe8">Newsletter</h2> <p class="svelte-m2qpe8">Subscribe to receive occasional notes about new artworks and upcoming exhibitions.</p> <form class="svelte-m2qpe8"><input type="hidden" name="a" value="ga0yzre3ec" class="svelte-m2qpe8"/> <input type="hidden" name="l" value="jgyzi3xu6m" class="svelte-m2qpe8"/> <div class="form-row svelte-m2qpe8"><input type="text" name="NV65W9GTx7" placeholder="First name" class="svelte-m2qpe8"/> <input type="text" name="1rgfyQeYt2" placeholder="Surname" class="svelte-m2qpe8"/></div> <input type="email" name="wg5PV9slKN" placeholder="Email address" required="" class="svelte-m2qpe8"/> <input autocomplete="new-password" type="email" name="email" style="position:absolute;top:-9999px;left:-9999px;" tabindex="-1" class="svelte-m2qpe8"/> `);
-      {
-        $$renderer2.push("<!--[-1-->");
-      }
-      $$renderer2.push(`<!--]--> <button type="submit" class="subscribe-btn mono-label svelte-m2qpe8"${attr("disabled", sending, true)}>${escape_html("Subscribe")}</button></form> <p class="disclaimer svelte-m2qpe8">Unsubscribe anytime.</p>`);
-    }
-    $$renderer2.push(`<!--]--></div></dialog>`);
-    bind_props($$props, { open });
-  });
-}
 function _page($$renderer, $$props) {
   $$renderer.component(($$renderer2) => {
     let { data } = $$props;

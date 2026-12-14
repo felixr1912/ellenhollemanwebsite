@@ -1,4 +1,6 @@
 <script>
+	import { PUBLIC_NEWSLETTER_URL } from '$env/static/public';
+
 	/**
 	 * @type {{ artworkTitle?: string }}
 	 */
@@ -7,11 +9,14 @@
 	let sending = $state(false);
 	let sent = $state(false);
 	let error = $state('');
+	let subscribeNewsletter = $state(false);
+	let subscribedNote = $state(false);
 
 	async function handleSubmit(e) {
 		e.preventDefault();
 		sending = true;
 		error = '';
+		subscribedNote = false;
 
 		try {
 			const formData = new FormData(e.target);
@@ -21,7 +26,38 @@
 				body: new URLSearchParams(formData).toString()
 			});
 			if (!response.ok) throw new Error('Form submission failed');
+
+			if (subscribeNewsletter && PUBLIC_NEWSLETTER_URL) {
+				const email = String(formData.get('email') || '').trim();
+				if (email) {
+					const rawName = String(formData.get('from_name') || '').trim();
+					const spaceIdx = rawName.indexOf(' ');
+					const firstName = spaceIdx > 0 ? rawName.slice(0, spaceIdx) : rawName;
+					const surname = spaceIdx > 0 ? rawName.slice(spaceIdx + 1).trim() : '';
+
+					const nlData = new FormData();
+					nlData.append('a', 'ga0yzre3ec');
+					nlData.append('l', 'jgyzi3xu6m');
+					if (firstName) nlData.append('NV65W9GTx7', firstName);
+					if (surname) nlData.append('1rgfyQeYt2', surname);
+					nlData.append('wg5PV9slKN', email);
+					nlData.append('email', '');
+
+					try {
+						await fetch(PUBLIC_NEWSLETTER_URL, {
+							method: 'POST',
+							body: nlData,
+							mode: 'no-cors'
+						});
+						subscribedNote = true;
+					} catch (nlErr) {
+						console.error('Newsletter opt-in error:', nlErr);
+					}
+				}
+			}
+
 			sent = true;
+			subscribeNewsletter = false;
 			e.target.reset();
 		} catch (err) {
 			error = 'Failed to send message. Please try again or email directly.';
@@ -40,8 +76,10 @@
 	{#if sent}
 		<div class="success-message">
 			<span class="mono-label success-kicker">Message Sent</span>
-			<p>Thank you. Your message has been received and we will respond shortly.</p>
-			<button type="button" class="btn btn-outline" onclick={() => { sent = false; }}>Send another</button>
+			<p>
+				Thank you. Your message has been received and we will respond shortly.{subscribedNote ? ' You have also been subscribed to the newsletter.' : ''}
+			</p>
+			<button type="button" class="btn btn-outline" onclick={() => { sent = false; subscribedNote = false; }}>Send another</button>
 		</div>
 	{:else}
 		<div class="form-group">
@@ -72,6 +110,11 @@
 			<label for="message" class="mono-label">Message <span class="required">*</span></label>
 			<textarea id="message" name="message" required placeholder="Your message..." rows="5"></textarea>
 		</div>
+
+		<label class="newsletter-optin">
+			<input type="checkbox" bind:checked={subscribeNewsletter} />
+			<span>Also subscribe me to the studio newsletter</span>
+		</label>
 
 		{#if error}
 			<p class="error-message">{error}</p>
@@ -111,7 +154,7 @@
 		color: var(--cat-paintings);
 	}
 
-	input,
+	input:not([type='checkbox']),
 	textarea {
 		padding: 0.82rem 0.95rem;
 		border: 1px solid var(--md-outline-variant);
@@ -122,16 +165,35 @@
 		transition: border-color var(--dur-fast) var(--ease-gallery);
 	}
 
-	input:focus,
+	input:not([type='checkbox']):focus,
 	textarea:focus {
 		outline: none;
 		border-color: var(--md-on-surface);
 	}
 
-	input::placeholder,
+	input:not([type='checkbox'])::placeholder,
 	textarea::placeholder {
 		color: var(--md-outline);
 		font-weight: 400;
+	}
+
+	.newsletter-optin {
+		display: flex;
+		align-items: center;
+		gap: 0.65rem;
+		font-size: var(--step--1);
+		color: var(--md-on-surface-variant);
+		cursor: pointer;
+	}
+
+	.newsletter-optin input[type='checkbox'] {
+		width: 16px;
+		height: 16px;
+		margin: 0;
+		accent-color: var(--md-on-surface);
+		border-radius: 0;
+		cursor: pointer;
+		flex-shrink: 0;
 	}
 
 	textarea {

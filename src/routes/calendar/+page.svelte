@@ -1,5 +1,6 @@
 <script>
 	import EventCard from '$lib/components/EventCard.svelte';
+	import NewsletterStrip from '$lib/components/NewsletterStrip.svelte';
 	import SEO from '$lib/components/SEO.svelte';
 
 	let { data } = $props();
@@ -97,6 +98,11 @@
 		{:else}
 			<p class="empty-state">No events to show. Check back soon.</p>
 		{/if}
+
+		<NewsletterStrip
+			heading="Exhibition invitations"
+			copy="Receive a quiet note before upcoming exhibitions and other events"
+		/>
 	</section>
 </div>
 

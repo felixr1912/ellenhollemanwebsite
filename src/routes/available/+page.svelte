@@ -1,6 +1,7 @@
 <script>
 	import ArtworkCard from '$lib/components/ArtworkCard.svelte';
 	import ArtworkIndexList from '$lib/components/ArtworkIndexList.svelte';
+	import NewsletterStrip from '$lib/components/NewsletterStrip.svelte';
 	import SEO from '$lib/components/SEO.svelte';
 
 	let { data } = $props();
@@ -152,6 +153,11 @@
 				Arrange a Studio Inquiry
 			</a>
 		</div>
+
+		<NewsletterStrip
+			heading="Early access to new works"
+			copy="Be notified first when new original paintings and mixed-media pieces leave the studio."
+		/>
 	</section>
 </div>
 
