@@ -17,12 +17,8 @@ export async function load() {
 	let carouselFileIds = [];
 	if (homepageSettings?.carousel_artworks?.length > 0) {
 		carouselFileIds = homepageSettings.carousel_artworks
-			.map((item) =>
-				typeof item.directus_files_id === 'object'
-					? item.directus_files_id?.id
-					: item.directus_files_id
-			)
-			.filter(Boolean);
+			.map((item) => item.directus_files_id)
+			.filter((file) => Boolean(typeof file === 'object' ? file?.id : file));
 	}
 
 	// Fallback: use first image from each of the first 8 artworks

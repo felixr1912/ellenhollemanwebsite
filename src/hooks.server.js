@@ -70,6 +70,7 @@ export async function handle({ event, resolve }) {
         "Netlify-CDN-Cache-Control",
         "public, durable, s-maxage=300, stale-while-revalidate=86400",
       );
+      response.headers.set("Netlify-Cache-Tag", "cms");
       response.headers.set(
         "Netlify-Vary",
         "query=x-sveltekit-invalidated|preview",

@@ -3,7 +3,7 @@
 	import { reveal } from '$lib/actions/reveal';
 
 	/**
-	 * @type {{ categories: Array<{ slug: string, title: string, image: string | null }>, basePath?: string }}
+	 * @type {{ categories: Array<{ slug: string, title: string, image: string | { id: string, modified_on?: string } | null }>, basePath?: string }}
 	 */
 	let { categories = [], basePath = '/portfolio' } = $props();
 

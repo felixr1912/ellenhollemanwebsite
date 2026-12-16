@@ -17,7 +17,8 @@
     "vite": "^6.0.0"
   },
   "dependencies": {
-    "@directus/sdk": "^18.0.0"
+    "@directus/sdk": "^18.0.0",
+    "@netlify/cache": "^4.2.3"
   },
   "type": "module"
 }

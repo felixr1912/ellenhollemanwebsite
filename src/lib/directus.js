@@ -59,10 +59,15 @@ export default directus;
 // Helper to build asset URLs (routed via Netlify Image CDN in production)
 export function assetUrl(fileId, params = {}) {
   if (!fileId) return "";
-  const id = typeof fileId === "object" ? fileId.id || fileId : fileId;
+  const id = typeof fileId === "object" ? fileId.id : fileId;
   if (!id) return "";
 
-  const rawUrl = `${directusBaseUrl}/assets/${id}`;
+  const version =
+    params.v || (typeof fileId === "object" ? fileId.modified_on : null);
+  const baseAssetUrl = `${directusBaseUrl}/assets/${id}`;
+  const rawUrl = version
+    ? `${baseAssetUrl}?v=${encodeURIComponent(version)}`
+    : baseAssetUrl;
   const hasImageParams = Boolean(
     params.width ||
       params.height ||
@@ -84,8 +89,9 @@ export function assetUrl(fileId, params = {}) {
     if (params.fit) searchParams.set("fit", params.fit);
     if (params.quality) searchParams.set("quality", String(params.quality));
     if (params.format) searchParams.set("format", params.format);
+    if (version) searchParams.set("v", String(version));
     const qs = searchParams.toString();
-    return `${rawUrl}${qs ? "?" + qs : ""}`;
+    return `${baseAssetUrl}${qs ? "?" + qs : ""}`;
   }
 
   const imageParams = new URLSearchParams({ url: rawUrl });
@@ -125,7 +131,17 @@ export async function getArtworks(category = null, availableOnly = false) {
         fields: [
           "*",
           {
-            images: [{ directus_files_id: ["id", "title", "width", "height"] }],
+            images: [
+              {
+                directus_files_id: [
+                  "id",
+                  "title",
+                  "width",
+                  "height",
+                  "modified_on",
+                ],
+              },
+            ],
           },
         ],
         limit: -1,
@@ -143,7 +159,17 @@ export async function getArtwork(slug) {
         fields: [
           "*",
           {
-            images: [{ directus_files_id: ["id", "title", "width", "height"] }],
+            images: [
+              {
+                directus_files_id: [
+                  "id",
+                  "title",
+                  "width",
+                  "height",
+                  "modified_on",
+                ],
+              },
+            ],
           },
         ],
         limit: 1,
@@ -166,7 +192,17 @@ export async function getArchiveItems(category = null) {
         fields: [
           "*",
           {
-            images: [{ directus_files_id: ["id", "title", "width", "height"] }],
+            images: [
+              {
+                directus_files_id: [
+                  "id",
+                  "title",
+                  "width",
+                  "height",
+                  "modified_on",
+                ],
+              },
+            ],
           },
         ],
         limit: -1,
@@ -184,7 +220,17 @@ export async function getArchiveItem(slug) {
         fields: [
           "*",
           {
-            images: [{ directus_files_id: ["id", "title", "width", "height"] }],
+            images: [
+              {
+                directus_files_id: [
+                  "id",
+                  "title",
+                  "width",
+                  "height",
+                  "modified_on",
+                ],
+              },
+            ],
           },
         ],
         limit: 1,
@@ -204,7 +250,10 @@ export async function getEvents(year = null) {
       readItems("events", {
         filter,
         sort: ["-date"],
-        fields: ["*", { image: ["id", "title", "width", "height"] }],
+        fields: [
+          "*",
+          { image: ["id", "title", "width", "height", "modified_on"] },
+        ],
         limit: -1,
       }),
     );
@@ -218,11 +267,11 @@ export async function getAbout() {
       readSingleton("about", {
         fields: [
           "*",
-          { image1: ["id", "title"] },
-          { image2: ["id", "title"] },
-          { image3: ["id", "title"] },
-          { image4: ["id", "title"] },
-          { cv_file: ["id", "title", "filename_download"] },
+          { image1: ["id", "title", "modified_on"] },
+          { image2: ["id", "title", "modified_on"] },
+          { image3: ["id", "title", "modified_on"] },
+          { image4: ["id", "title", "modified_on"] },
+          { cv_file: ["id", "title", "filename_download", "modified_on"] },
         ],
       }),
     );
@@ -278,12 +327,12 @@ export async function getPortfolioCategories() {
                 status: { _eq: "published" },
               },
               sort: ["sort"],
-              fields: [{ images: [{ directus_files_id: ["id"] }] }],
+              fields: [{ images: [{ directus_files_id: ["id", "modified_on"] }] }],
               limit: 1,
             }),
           );
           const firstImage =
-            items?.[0]?.images?.[0]?.directus_files_id?.id || null;
+            items?.[0]?.images?.[0]?.directus_files_id || null;
           return { ...cat, image: firstImage };
         }),
       );
@@ -312,12 +361,12 @@ export async function getArchiveCategories() {
                 status: { _eq: "published" },
               },
               sort: ["sort"],
-              fields: [{ images: [{ directus_files_id: ["id"] }] }],
+              fields: [{ images: [{ directus_files_id: ["id", "modified_on"] }] }],
               limit: 1,
             }),
           );
           const firstImage =
-            items?.[0]?.images?.[0]?.directus_files_id?.id || null;
+            items?.[0]?.images?.[0]?.directus_files_id || null;
           return { ...cat, image: firstImage };
         }),
       );
@@ -336,7 +385,17 @@ export async function getNewsItems() {
         fields: [
           "*",
           {
-            images: [{ directus_files_id: ["id", "title", "width", "height"] }],
+            images: [
+              {
+                directus_files_id: [
+                  "id",
+                  "title",
+                  "width",
+                  "height",
+                  "modified_on",
+                ],
+              },
+            ],
           },
         ],
         limit: -1,
@@ -354,7 +413,17 @@ export async function getNewsItem(slug) {
         fields: [
           "*",
           {
-            images: [{ directus_files_id: ["id", "title", "width", "height"] }],
+            images: [
+              {
+                directus_files_id: [
+                  "id",
+                  "title",
+                  "width",
+                  "height",
+                  "modified_on",
+                ],
+              },
+            ],
           },
         ],
         limit: 1,
@@ -374,7 +443,15 @@ export async function getHomepageSettings() {
           {
             carousel_artworks: [
               "id",
-              { directus_files_id: ["id", "title", "width", "height"] },
+              {
+                directus_files_id: [
+                  "id",
+                  "title",
+                  "width",
+                  "height",
+                  "modified_on",
+                ],
+              },
             ],
           },
         ],
