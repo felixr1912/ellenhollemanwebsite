@@ -1,11 +1,11 @@
-import { b as getSiteSettings } from "../../chunks/directus.js";
+import { d as directus } from "../../chunks/directus.js";
+import { readSingleton } from "@directus/sdk";
 const SOCIAL_LINKS = {
   social_instagram: "https://www.instagram.com/ELLEN_HOLLEMAN/",
   social_facebook: "https://www.facebook.com/p/Ellen-Holleman-61597109009122/",
   social_linkedin: "https://nl.linkedin.com/in/ellen-holleman-429599a"
 };
-async function load() {
-  const siteSettings = await getSiteSettings();
+function buildLayoutData(siteSettings) {
   return {
     siteSettings: { ...siteSettings || {}, ...SOCIAL_LINKS },
     siteName: siteSettings?.site_title || "Ellen Holleman",
@@ -20,6 +20,20 @@ async function load() {
       available: siteSettings?.page_title_available || "Available Works"
     }
   };
+}
+async function load({ route, locals }) {
+  if (!route.id) {
+    return buildLayoutData(null);
+  }
+  let siteSettings = null;
+  try {
+    siteSettings = await directus.request(readSingleton("site_settings"));
+  } catch (err) {
+    const msg = err?.errors?.[0]?.message || err?.message || String(err);
+    console.warn("[Directus] Failed to load site_settings:", msg);
+    locals.directusError = true;
+  }
+  return buildLayoutData(siteSettings);
 }
 export {
   load

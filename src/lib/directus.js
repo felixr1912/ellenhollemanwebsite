@@ -1,4 +1,5 @@
 import { createDirectus, rest, readItems, readSingleton } from "@directus/sdk";
+import { dev } from "$app/environment";
 import { PUBLIC_DIRECTUS_URL } from "$env/static/public";
 
 /**
@@ -50,22 +51,53 @@ import { PUBLIC_DIRECTUS_URL } from "$env/static/public";
  *    - image: single file (many-to-one to directus_files)
  */
 
-const directus = createDirectus(PUBLIC_DIRECTUS_URL).with(rest());
+const directusBaseUrl = PUBLIC_DIRECTUS_URL.replace(/\/$/, "");
+const directus = createDirectus(directusBaseUrl).with(rest());
 
 export default directus;
 
-// Helper to build asset URLs
+// Helper to build asset URLs (routed via Netlify Image CDN in production)
 export function assetUrl(fileId, params = {}) {
   if (!fileId) return "";
   const id = typeof fileId === "object" ? fileId.id || fileId : fileId;
-  const searchParams = new URLSearchParams();
-  if (params.width) searchParams.set("width", params.width);
-  if (params.height) searchParams.set("height", params.height);
-  if (params.fit) searchParams.set("fit", params.fit);
-  if (params.quality) searchParams.set("quality", params.quality);
-  if (params.format) searchParams.set("format", params.format);
-  const qs = searchParams.toString();
-  return `${PUBLIC_DIRECTUS_URL}/assets/${id}${qs ? "?" + qs : ""}`;
+  if (!id) return "";
+
+  const rawUrl = `${directusBaseUrl}/assets/${id}`;
+  const hasImageParams = Boolean(
+    params.width ||
+      params.height ||
+      params.fit ||
+      params.quality ||
+      params.format,
+  );
+
+  // Preserve raw asset downloads (e.g. CV PDFs) without Image CDN transformation.
+  if (!hasImageParams) {
+    return rawUrl;
+  }
+
+  // Plain `vite dev` does not serve `/.netlify/images`; use Directus directly locally.
+  if (dev) {
+    const searchParams = new URLSearchParams();
+    if (params.width) searchParams.set("width", String(params.width));
+    if (params.height) searchParams.set("height", String(params.height));
+    if (params.fit) searchParams.set("fit", params.fit);
+    if (params.quality) searchParams.set("quality", String(params.quality));
+    if (params.format) searchParams.set("format", params.format);
+    const qs = searchParams.toString();
+    return `${rawUrl}${qs ? "?" + qs : ""}`;
+  }
+
+  const imageParams = new URLSearchParams({ url: rawUrl });
+  if (params.width) imageParams.set("w", String(params.width));
+  if (params.height) imageParams.set("h", String(params.height));
+  if (params.fit && (params.fit !== "cover" || (params.width && params.height))) {
+    imageParams.set("fit", params.fit);
+  }
+  if (params.quality) imageParams.set("q", String(params.quality));
+  if (params.format) imageParams.set("fm", params.format);
+
+  return `/.netlify/images?${imageParams.toString()}`;
 }
 
 // Safe wrapper — returns fallback on any Directus error
@@ -237,24 +269,24 @@ export async function getPortfolioCategories() {
 
   return safe(
     async () => {
-      const result = [];
-      for (const cat of categories) {
-        const items = await directus.request(
-          readItems("artworks", {
-            filter: {
-              category: { _eq: cat.slug },
-              status: { _eq: "published" },
-            },
-            sort: ["sort"],
-            fields: [{ images: [{ directus_files_id: ["id"] }] }],
-            limit: 1,
-          }),
-        );
-        const firstImage =
-          items?.[0]?.images?.[0]?.directus_files_id?.id || null;
-        result.push({ ...cat, image: firstImage });
-      }
-      return result;
+      return Promise.all(
+        categories.map(async (cat) => {
+          const items = await directus.request(
+            readItems("artworks", {
+              filter: {
+                category: { _eq: cat.slug },
+                status: { _eq: "published" },
+              },
+              sort: ["sort"],
+              fields: [{ images: [{ directus_files_id: ["id"] }] }],
+              limit: 1,
+            }),
+          );
+          const firstImage =
+            items?.[0]?.images?.[0]?.directus_files_id?.id || null;
+          return { ...cat, image: firstImage };
+        }),
+      );
     },
     categories.map((c) => ({ ...c, image: null })),
   );
@@ -271,24 +303,24 @@ export async function getArchiveCategories() {
 
   return safe(
     async () => {
-      const result = [];
-      for (const cat of categories) {
-        const items = await directus.request(
-          readItems("archive_items", {
-            filter: {
-              category: { _eq: cat.slug },
-              status: { _eq: "published" },
-            },
-            sort: ["sort"],
-            fields: [{ images: [{ directus_files_id: ["id"] }] }],
-            limit: 1,
-          }),
-        );
-        const firstImage =
-          items?.[0]?.images?.[0]?.directus_files_id?.id || null;
-        result.push({ ...cat, image: firstImage });
-      }
-      return result;
+      return Promise.all(
+        categories.map(async (cat) => {
+          const items = await directus.request(
+            readItems("archive_items", {
+              filter: {
+                category: { _eq: cat.slug },
+                status: { _eq: "published" },
+              },
+              sort: ["sort"],
+              fields: [{ images: [{ directus_files_id: ["id"] }] }],
+              limit: 1,
+            }),
+          );
+          const firstImage =
+            items?.[0]?.images?.[0]?.directus_files_id?.id || null;
+          return { ...cat, image: firstImage };
+        }),
+      );
     },
     categories.map((c) => ({ ...c, image: null })),
   );

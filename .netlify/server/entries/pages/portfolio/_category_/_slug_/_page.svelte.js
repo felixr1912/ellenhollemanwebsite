@@ -1,7 +1,7 @@
 import { a as attr_class, c as attr, d as escape_html, s as stringify, b as attr_style, a6 as bind_props, h as head, e as ensure_array_like, f as derived } from "../../../../../chunks/index.js";
 import { C as ContactForm, N as NewsletterModal } from "../../../../../chunks/NewsletterModal.js";
 import { S as SEO, h as html } from "../../../../../chunks/SEO.js";
-import { c as assetUrl } from "../../../../../chunks/directus.js";
+import { b as assetUrl } from "../../../../../chunks/directus.js";
 function Lightbox($$renderer, $$props) {
   $$renderer.component(($$renderer2) => {
     let {

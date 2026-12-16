@@ -1,6 +1,6 @@
 import { getArtworks, getArchiveItems } from "$lib/directus";
 
-const SITE_URL = "https://ellenhollemanwebsite.netlify.app";
+const SITE_URL = "https://ellenholleman.nl";
 
 export const prerender = true;
 
@@ -39,20 +39,24 @@ export async function GET() {
   ];
 
   // Dynamic artwork pages
-  const artworkPages = (artworks || []).map((artwork) => ({
-    url: `/portfolio/${artwork.category}/${artwork.slug}`,
-    priority: "0.7",
-    changefreq: "monthly",
-    lastmod: artwork.date_updated || artwork.date_created || null,
-  }));
+  const artworkPages = (artworks || [])
+    .filter((artwork) => artwork.category && artwork.slug)
+    .map((artwork) => ({
+      url: `/portfolio/${artwork.category}/${artwork.slug}`,
+      priority: "0.7",
+      changefreq: "monthly",
+      lastmod: artwork.date_updated || artwork.date_created || null,
+    }));
 
   // Dynamic archive pages
-  const archivePages = (archiveItems || []).map((item) => ({
-    url: `/archive/${item.category}/${item.slug}`,
-    priority: "0.6",
-    changefreq: "monthly",
-    lastmod: item.date_updated || item.date_created || null,
-  }));
+  const archivePages = (archiveItems || [])
+    .filter((item) => item.category && item.slug)
+    .map((item) => ({
+      url: `/archive/${item.category}/${item.slug}`,
+      priority: "0.6",
+      changefreq: "monthly",
+      lastmod: item.date_updated || item.date_created || null,
+    }));
 
   const allPages = [
     ...staticPages,

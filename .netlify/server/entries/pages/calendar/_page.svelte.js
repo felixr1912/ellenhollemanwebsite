@@ -1,5 +1,5 @@
 import { a as attr_class, d as escape_html, c as attr, b as attr_style, f as derived, h as head, s as stringify, e as ensure_array_like } from "../../../chunks/index.js";
-import { c as assetUrl } from "../../../chunks/directus.js";
+import { b as assetUrl } from "../../../chunks/directus.js";
 import { h as html, S as SEO } from "../../../chunks/SEO.js";
 import { N as NewsletterStrip } from "../../../chunks/NewsletterStrip.js";
 function EventCard($$renderer, $$props) {

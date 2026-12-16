@@ -1,5 +1,5 @@
 import { g as getArtworks, a as getArchiveItems } from "../../../chunks/directus.js";
-const SITE_URL = "https://ellenhollemanwebsite.netlify.app";
+const SITE_URL = "https://ellenholleman.nl";
 const prerender = true;
 async function GET() {
   const siteUrl = SITE_URL;
@@ -28,13 +28,13 @@ async function GET() {
     "spatial-design",
     "specials"
   ];
-  const artworkPages = (artworks || []).map((artwork) => ({
+  const artworkPages = (artworks || []).filter((artwork) => artwork.category && artwork.slug).map((artwork) => ({
     url: `/portfolio/${artwork.category}/${artwork.slug}`,
     priority: "0.7",
     changefreq: "monthly",
     lastmod: artwork.date_updated || artwork.date_created || null
   }));
-  const archivePages = (archiveItems || []).map((item) => ({
+  const archivePages = (archiveItems || []).filter((item) => item.category && item.slug).map((item) => ({
     url: `/archive/${item.category}/${item.slug}`,
     priority: "0.6",
     changefreq: "monthly",

@@ -1,5 +1,5 @@
 import { c as attr, s as stringify, b as attr_style, d as escape_html, f as derived } from "./index.js";
-import { c as assetUrl } from "./directus.js";
+import { b as assetUrl } from "./directus.js";
 import { h as html } from "./SEO.js";
 function ArchiveCard($$renderer, $$props) {
   $$renderer.component(($$renderer2) => {

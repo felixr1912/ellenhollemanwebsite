@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://ellenhollemanwebsite.netlify.app/sitemap.xml
+Sitemap: https://ellenholleman.nl/sitemap.xml

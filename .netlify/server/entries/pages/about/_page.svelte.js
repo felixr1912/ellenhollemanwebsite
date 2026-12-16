@@ -1,7 +1,7 @@
 import { h as head, s as stringify, d as escape_html, c as attr, f as derived } from "../../../chunks/index.js";
 import { C as Carousel } from "../../../chunks/Carousel.js";
 import { S as SEO, h as html } from "../../../chunks/SEO.js";
-import { c as assetUrl } from "../../../chunks/directus.js";
+import { b as assetUrl } from "../../../chunks/directus.js";
 function _page($$renderer, $$props) {
   $$renderer.component(($$renderer2) => {
     let { data } = $$props;

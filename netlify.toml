@@ -4,3 +4,9 @@
 
 # SvelteKit handles all routing via Netlify Functions
 # No custom redirects needed — the adapter takes care of it
+
+[images]
+  remote_images = [
+    'https://directus-production-fa1a\.up\.railway\.app/assets/.*',
+    'https://admin\.ellenholleman\.nl/assets/.*'
+  ]

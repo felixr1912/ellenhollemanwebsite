@@ -1,6 +1,6 @@
 import { h as head, s as stringify, d as escape_html, e as ensure_array_like, c as attr, f as derived } from "../../../chunks/index.js";
 import { S as SEO } from "../../../chunks/SEO.js";
-import { c as assetUrl } from "../../../chunks/directus.js";
+import { b as assetUrl } from "../../../chunks/directus.js";
 function _page($$renderer, $$props) {
   $$renderer.component(($$renderer2) => {
     let { data } = $$props;

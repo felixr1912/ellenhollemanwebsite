@@ -1,7 +1,7 @@
 <script>
 	import { page } from '$app/state';
 
-	const SITE_URL = 'https://ellenhollemanwebsite.netlify.app';
+	const SITE_URL = 'https://ellenholleman.nl';
 
 	/**
 	 * @type {{
@@ -23,7 +23,13 @@
 	} = $props();
 
 	let canonicalUrl = $derived(`${SITE_URL}${page.url.pathname}`);
-	let ogImage = $derived(image || `${SITE_URL}/favicon/android-chrome-384x384.png`);
+	let ogImage = $derived(
+		image
+			? image.startsWith('/')
+				? `${SITE_URL}${image}`
+				: image
+			: `${SITE_URL}/favicon/android-chrome-384x384.png`
+	);
 </script>
 
 <svelte:head>

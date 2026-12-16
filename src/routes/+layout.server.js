@@ -1,4 +1,5 @@
-import { getSiteSettings } from "$lib/directus";
+import directus from "$lib/directus";
+import { readSingleton } from "@directus/sdk";
 
 const SOCIAL_LINKS = {
   social_instagram: "https://www.instagram.com/ELLEN_HOLLEMAN/",
@@ -6,9 +7,7 @@ const SOCIAL_LINKS = {
   social_linkedin: "https://nl.linkedin.com/in/ellen-holleman-429599a",
 };
 
-export async function load() {
-  const siteSettings = await getSiteSettings();
-
+function buildLayoutData(siteSettings) {
   return {
     siteSettings: { ...(siteSettings || {}), ...SOCIAL_LINKS },
     siteName: siteSettings?.site_title || "Ellen Holleman",
@@ -23,4 +22,22 @@ export async function load() {
       available: siteSettings?.page_title_available || "Available Works",
     },
   };
+}
+
+export async function load({ route, locals }) {
+  // Never wake Directus for unmatched 404 routes (e.g. old WP paths or crawler probes).
+  if (!route.id) {
+    return buildLayoutData(null);
+  }
+
+  let siteSettings = null;
+  try {
+    siteSettings = await directus.request(readSingleton("site_settings"));
+  } catch (err) {
+    const msg = err?.errors?.[0]?.message || err?.message || String(err);
+    console.warn("[Directus] Failed to load site_settings:", msg);
+    locals.directusError = true;
+  }
+
+  return buildLayoutData(siteSettings);
 }

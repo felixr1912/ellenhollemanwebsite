@@ -1,17 +1,27 @@
 import { createDirectus, rest, readItems, readSingleton } from "@directus/sdk";
-const PUBLIC_DIRECTUS_URL = "https://directus-production-fa1a.up.railway.app";
-const directus = createDirectus(PUBLIC_DIRECTUS_URL).with(rest());
+import { P as PUBLIC_DIRECTUS_URL } from "./public.js";
+const directusBaseUrl = PUBLIC_DIRECTUS_URL.replace(/\/$/, "");
+const directus = createDirectus(directusBaseUrl).with(rest());
 function assetUrl(fileId, params = {}) {
   if (!fileId) return "";
   const id = typeof fileId === "object" ? fileId.id || fileId : fileId;
-  const searchParams = new URLSearchParams();
-  if (params.width) searchParams.set("width", params.width);
-  if (params.height) searchParams.set("height", params.height);
-  if (params.fit) searchParams.set("fit", params.fit);
-  if (params.quality) searchParams.set("quality", params.quality);
-  if (params.format) searchParams.set("format", params.format);
-  const qs = searchParams.toString();
-  return `${PUBLIC_DIRECTUS_URL}/assets/${id}${qs ? "?" + qs : ""}`;
+  if (!id) return "";
+  const rawUrl = `${directusBaseUrl}/assets/${id}`;
+  const hasImageParams = Boolean(
+    params.width || params.height || params.fit || params.quality || params.format
+  );
+  if (!hasImageParams) {
+    return rawUrl;
+  }
+  const imageParams = new URLSearchParams({ url: rawUrl });
+  if (params.width) imageParams.set("w", String(params.width));
+  if (params.height) imageParams.set("h", String(params.height));
+  if (params.fit && (params.fit !== "cover" || params.width && params.height)) {
+    imageParams.set("fit", params.fit);
+  }
+  if (params.quality) imageParams.set("q", String(params.quality));
+  if (params.format) imageParams.set("fm", params.format);
+  return `/.netlify/images?${imageParams.toString()}`;
 }
 async function safe(fn, fallback = []) {
   try {
@@ -125,11 +135,6 @@ async function getAbout() {
     );
   }, null);
 }
-async function getSiteSettings() {
-  return safe(async () => {
-    return directus.request(readSingleton("site_settings"));
-  }, null);
-}
 async function getPage(slug) {
   return safe(async () => {
     const items = await directus.request(
@@ -194,9 +199,9 @@ async function getHomepageSettings() {
 }
 export {
   getArchiveItems as a,
-  getSiteSettings as b,
-  assetUrl as c,
-  getHomepageSettings as d,
+  assetUrl as b,
+  getHomepageSettings as c,
+  directus as d,
   getEvents as e,
   getNewsItems as f,
   getArtworks as g,

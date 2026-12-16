@@ -7,7 +7,7 @@ function html(value) {
 }
 function SEO($$renderer, $$props) {
   $$renderer.component(($$renderer2) => {
-    const SITE_URL = "https://ellenhollemanwebsite.netlify.app";
+    const SITE_URL = "https://ellenholleman.nl";
     let {
       title = "",
       description = "Ellen Holleman is a painter, mixed-media visual artist, and spatial designer based in Zaltbommel, Netherlands.",
@@ -17,7 +17,7 @@ function SEO($$renderer, $$props) {
       jsonLd = null
     } = $$props;
     let canonicalUrl = derived(() => `${SITE_URL}${page.url.pathname}`);
-    let ogImage = derived(() => image || `${SITE_URL}/favicon/android-chrome-384x384.png`);
+    let ogImage = derived(() => image ? image.startsWith("/") ? `${SITE_URL}${image}` : image : `${SITE_URL}/favicon/android-chrome-384x384.png`);
     head("ojxrft", $$renderer2, ($$renderer3) => {
       $$renderer3.push(`<link rel="canonical"${attr("href", canonicalUrl())}/> <meta property="og:type"${attr("content", type)}/> <meta property="og:url"${attr("content", canonicalUrl())}/> `);
       if (title) {

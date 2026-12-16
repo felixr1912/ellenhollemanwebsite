@@ -1,4 +1,4 @@
-import { d as getHomepageSettings, g as getArtworks, e as getEvents, f as getNewsItems } from "../../chunks/directus.js";
+import { c as getHomepageSettings, g as getArtworks, e as getEvents, f as getNewsItems } from "../../chunks/directus.js";
 async function load() {
   const [homepageSettings, allArtworks, events, newsItems] = await Promise.all([
     getHomepageSettings(),
